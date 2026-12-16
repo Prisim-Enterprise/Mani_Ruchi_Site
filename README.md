@@ -4,10 +4,14 @@ To view the website on your computer, run `npm start` and open http://localhost:
 
 ## Change the content
 1. Edit business details, areas, categories, dishes, prices, chefs and FAQs in `content.mjs`. The legal policies are in `policies.mjs`, and other page text is in `build.mjs`.
-2. Put food photos in `site/assets/img/photos/` (landscape, about 1080 x 900). Put category pictures with transparent backgrounds in `site/assets/img/cutouts/`. Then use their names in `content.mjs`, for example `photos/my-dish.jpg`. The large pictures at the top and bottom of the home page, and the Chefs and About photos, are set in `build.mjs`.
+2. Put food photos in `site/assets/img/photos/` (landscape, about 1080 x 900). Put round dishes with transparent backgrounds in `site/assets/img/cutouts/`. Then use their names in `content.mjs`, for example `photos/my-dish.jpg`. The other home page pictures, the dish at the top of each page, and the Chefs and About photos are set in `build.mjs`.
 3. Run `npm run build` in this folder. Node.js 22 is required, but there is nothing to install.
 
-Do not edit the `.html` files in `site/`. Each build replaces them. The build also replaces `robots.txt` and `sitemap.xml`. Styles are in `site/assets/style.css`. The code for the phone navigation and menu filters is in `site/assets/app.js`. The 3D movement is in `site/assets/motion.js` and the "3D movement" part of `style.css`. Keep the pause button and the reduced-motion styles. The moving dishes at the top of the home page are set in `build.mjs` (`heroDishes`). There must be seven round cut-outs, and the first one starts in the centre. The round table on the home page shows six dishes around a middle dish. They are set in `build.mjs` (`tableDishes`), separately from the categories. Use only round dishes photographed from directly above, cut out to the edge of the plate. If the number changes, update the `.seat` styles.
+Do not edit the `.html` files in `site/`. Each build replaces them. The build also replaces `robots.txt` and `sitemap.xml`. Styles are in `site/assets/style.css`. The code for the phone navigation and menu filters is in `site/assets/app.js`. The scroll animations are in `site/assets/motion.js`. `site/assets/boot.js` turns them on before the page is drawn, and leaves them off for visitors who ask their device for reduced motion. Those visitors, and visitors without JavaScript, see a still version of every section. Keep that version and the "Pause animations" button working.
+
+The dishes that take turns at the top of the home page are the `courses` in `content.mjs`. Each one has a round cut-out, a giant word, a highlight colour and a set of ingredients that fly out. Use only round dishes photographed from directly above, cut out to the edge of the plate. The home page menu list is `featured` and the desserts list is `desserts`, both in `content.mjs`. Every dish in `desserts` needs a `kannada` name, which shows when someone points at it.
+
+`vercel.json` blocks styles written inside the HTML (`style="..."`), so put styles in `style.css` or set them from `motion.js`.
 
 The menu is for viewing only. Visitors cannot order or apply to be a chef on the website. They can call or use Instagram instead.
 

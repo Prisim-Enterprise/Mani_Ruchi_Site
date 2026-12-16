@@ -30,15 +30,13 @@ export const business = {
 };
 
 export const categories = [
-  { id: 'veg', name: 'Veg meals', text: 'Homely meals, full of nutrition and taste.', image: 'cutouts/veg-meal.webp' },
-  { id: 'nonveg', name: 'Non-veg meals', text: 'Delicious meals, cooked with care.', image: 'cutouts/nonveg-meal.webp' },
-  { id: 'snacks', name: 'Snacks', text: 'Tasty bites for your evening hunger.', image: 'cutouts/samosa.webp' },
-  { id: 'salads', name: 'Salads', text: 'Fresh, healthy and crunchy.', image: 'cutouts/garden-salad.webp' },
-  { id: 'pickles', name: 'Pickles', text: 'Traditional, homemade and authentic.', image: 'cutouts/chilli-pickle.webp' },
-  { id: 'sweets', name: 'Sweets & desserts', text: 'Laddus, payasam and halwa, made at home.', image: 'cutouts/coconut-laddu-plate.webp' },
+  { id: 'veg', name: 'Veg meals', text: 'Homely meals, full of nutrition and taste.', image: 'photos/idli-sambar.webp' },
+  { id: 'nonveg', name: 'Non-veg meals', text: 'Delicious meals, cooked with care.', image: 'photos/chicken-biryani.webp' },
+  { id: 'snacks', name: 'Snacks', text: 'Tasty bites for your evening hunger.', image: 'photos/samosa.webp' },
+  { id: 'salads', name: 'Salads', text: 'Fresh, healthy and crunchy.', image: 'photos/kosambari.webp' },
+  { id: 'pickles', name: 'Pickles', text: 'Traditional, homemade and authentic.', image: 'photos/garlic-pickle.webp' },
+  { id: 'sweets', name: 'Sweets & desserts', text: 'Laddus, payasam and halwa, made at home.', image: 'photos/besan-laddu.webp' },
 ];
-
-// Category images have transparent backgrounds (cutouts folder).
 
 // THE MENU.
 // Every dish also needs these, checked with the chef who cooks the dish:
@@ -46,6 +44,7 @@ export const categories = [
 //   allergens: 'What it contains, and what it may contain from the kitchen'
 // Optional, unless your adviser says they are required:
 //   nutrition: 'Nutrition information', chef: 'Exact name of a chef listed below'
+// kannada: the name in Kannada. Dishes in the desserts list below need it.
 // price: a number in rupees (for example 120), or null to show no price.
 // image: a photo in site/assets/img, such as photos/my-dish.jpg. Landscape (6:5) works best.
 // The current photos are licensed stock photos. Replace them with photos of the real food.
@@ -65,31 +64,36 @@ export const dishes = [
   { id: 'mango-pickle', category: 'pickles', name: 'Mango pickle', text: 'Mango pieces in a spicy masala.', diet: 'veg', price: null, image: 'photos/mango-pickle.webp' },
   { id: 'lemon-pickle', category: 'pickles', name: 'Lemon pickle', text: 'Tangy lemon in a warm spice mix.', diet: 'veg', price: null, image: 'photos/lemon-pickle.webp' },
   { id: 'garlic-pickle', category: 'pickles', name: 'Garlic pickle', text: 'Garlic cloves in spiced oil.', diet: 'veg', price: null, image: 'photos/garlic-pickle.webp' },
-  { id: 'besan-laddu', category: 'sweets', name: 'Besan laddu', text: 'Roasted gram flour, ghee and nuts.', diet: 'veg', price: null, image: 'photos/besan-laddu.webp' },
-  { id: 'coconut-laddu', category: 'sweets', name: 'Coconut laddu', text: 'Soft laddus rolled in coconut.', diet: 'veg', price: null, image: 'photos/coconut-laddu.webp' },
-  { id: 'gulab-jamun', category: 'sweets', name: 'Gulab jamun', text: 'Soft, golden and soaked in sugar syrup.', diet: 'veg', price: null, image: 'photos/gulab-jamun.webp' },
-  { id: 'mysore-pak', category: 'sweets', name: 'Ghee Mysore pak', text: 'Gram flour fudge, rich with ghee. A Karnataka favourite.', diet: 'veg', price: null, image: 'photos/mysore-pak.webp' },
-  { id: 'obbattu', category: 'sweets', name: 'Obbattu', text: 'Soft flatbread filled with jaggery and chana dal, served with ghee.', diet: 'veg', price: null, image: 'photos/obbattu.webp' },
-  { id: 'semiya-payasam', category: 'sweets', name: 'Semiya payasam', text: 'Vermicelli slow-cooked in milk with cardamom and saffron.', diet: 'veg', price: null, image: 'photos/semiya-payasam.webp' },
-  { id: 'rava-kesari', category: 'sweets', name: 'Rava kesari', text: 'Semolina roasted in ghee, with cashews and raisins.', diet: 'veg', price: null, image: 'photos/rava-kesari.webp' },
-  { id: 'carrot-halwa', category: 'sweets', name: 'Carrot halwa', text: 'Grated carrots slow-cooked in milk and ghee, topped with nuts.', diet: 'veg', price: null, image: 'photos/carrot-halwa.webp' },
-  { id: 'rasmalai', category: 'sweets', name: 'Rasmalai', text: 'Soft paneer dumplings in chilled saffron milk.', diet: 'veg', price: null, image: 'photos/rasmalai.webp' },
+  { id: 'besan-laddu', category: 'sweets', name: 'Besan laddu', kannada: 'ಬೇಸನ್ ಲಡ್ಡು', text: 'Roasted gram flour, ghee and nuts.', diet: 'veg', price: null, image: 'photos/besan-laddu.webp' },
+  { id: 'coconut-laddu', category: 'sweets', name: 'Coconut laddu', kannada: 'ತೆಂಗಿನಕಾಯಿ ಲಡ್ಡು', text: 'Soft laddus rolled in coconut.', diet: 'veg', price: null, image: 'photos/coconut-laddu.webp' },
+  { id: 'gulab-jamun', category: 'sweets', name: 'Gulab jamun', kannada: 'ಗುಲಾಬ್ ಜಾಮೂನ್', text: 'Soft, golden and soaked in sugar syrup.', diet: 'veg', price: null, image: 'photos/gulab-jamun.webp' },
+  { id: 'mysore-pak', category: 'sweets', name: 'Ghee Mysore pak', kannada: 'ಮೈಸೂರು ಪಾಕ್', text: 'Gram flour fudge, rich with ghee. A Karnataka favourite.', diet: 'veg', price: null, image: 'photos/mysore-pak.webp' },
+  { id: 'obbattu', category: 'sweets', name: 'Obbattu', kannada: 'ಒಬ್ಬಟ್ಟು', text: 'Soft flatbread filled with jaggery and chana dal, served with ghee.', diet: 'veg', price: null, image: 'photos/obbattu.webp' },
+  { id: 'semiya-payasam', category: 'sweets', name: 'Semiya payasam', kannada: 'ಶಾವಿಗೆ ಪಾಯಸ', text: 'Vermicelli slow-cooked in milk with cardamom and saffron.', diet: 'veg', price: null, image: 'photos/semiya-payasam.webp' },
+  { id: 'rava-kesari', category: 'sweets', name: 'Rava kesari', kannada: 'ರವಾ ಕೇಸರಿ', text: 'Semolina roasted in ghee, with cashews and raisins.', diet: 'veg', price: null, image: 'photos/rava-kesari.webp' },
+  { id: 'carrot-halwa', category: 'sweets', name: 'Carrot halwa', kannada: 'ಕ್ಯಾರೆಟ್ ಹಲ್ವಾ', text: 'Grated carrots slow-cooked in milk and ghee, topped with nuts.', diet: 'veg', price: null, image: 'photos/carrot-halwa.webp' },
+  { id: 'rasmalai', category: 'sweets', name: 'Rasmalai', kannada: 'ರಸಮಲೈ', text: 'Soft paneer dumplings in chilled saffron milk.', diet: 'veg', price: null, image: 'photos/rasmalai.webp' },
 ];
 
-// These dishes appear in the photo cards on the home page (use dish ids from above).
-export const featured = ['masala-dosa', 'chicken-curry', 'medu-vada'];
-
-// These dishes appear in the desserts section of the home page (use dish ids from above). Four fit best.
-export const desserts = ['semiya-payasam', 'rava-kesari', 'carrot-halwa', 'rasmalai'];
-
-// Home page gallery: [photo, description]. The first photo is the large one.
-export const gallery = [
-  ['photos/banana-leaf-meal.webp', 'Rice, papad and side dishes on a banana leaf'],
-  ['photos/samosa.webp', 'Samosas with a green chilli and pomegranate seeds'],
-  ['photos/gulab-jamun.webp', 'A bowl of gulab jamun'],
-  ['photos/kosambari.webp', 'Cucumber kosambari in a steel bowl'],
-  ['photos/egg-curry.webp', 'Egg curry in a small pan'],
+// The big scrolling display at the top of the home page, in order.
+// dish: a dish id from above. cutout: a round dish from site/assets/img/cutouts, photographed from directly above.
+// word: the giant word (up to 7 letters). name: the dish name in two parts; the second is shown in italics.
+// accent: the highlight colour. burst: what flies out of the dish ('rice', 'masala', 'leaf' or 'coconut'). steam: true for hot dishes.
+export const courses = [
+  { dish: 'chicken-biryani', cutout: 'biryani', word: 'Biryani', name: ['Chicken', 'biryani'], accent: '#f2a93b', burst: 'rice', steam: true },
+  { dish: 'masala-dosa', cutout: 'masala-dosa', word: 'Dosa', name: ['Masala', 'dosa'], accent: '#e8944a', burst: 'leaf', steam: true },
+  { dish: 'chicken-curry', cutout: 'chicken-curry', word: 'Curry', name: ['Chicken', 'curry'], accent: '#f2683c', burst: 'masala', steam: true },
+  { dish: 'veg-meal', cutout: 'veg-meal', word: 'Oota', name: ['Banana leaf', 'veg meal'], accent: '#b5c454', burst: 'rice', steam: true },
+  { dish: 'samosa', cutout: 'samosa', word: 'Samosa', name: ['Crisp', 'samosa'], accent: '#dd9a4c', burst: 'masala', steam: true },
+  { dish: 'garden-salad', cutout: 'garden-salad', word: 'Salad', name: ['Garden', 'salad'], accent: '#a9cf5c', burst: 'leaf', steam: false },
+  { dish: 'coconut-laddu', cutout: 'coconut-laddu-plate', word: 'Laddu', name: ['Coconut', 'laddu'], accent: '#efc08f', burst: 'coconut', steam: false },
 ];
+
+// The menu list on the home page (use dish ids from above).
+export const featured = ['chicken-biryani', 'masala-dosa', 'chicken-curry', 'idli-sambar', 'egg-curry', 'medu-vada', 'onion-pakoda', 'mango-pickle'];
+
+// The desserts list on the home page (use dish ids from above).
+export const desserts = ['semiya-payasam', 'rava-kesari', 'carrot-halwa', 'rasmalai', 'mysore-pak', 'obbattu', 'besan-laddu'];
 
 // Add real chefs only, with their permission. Example:
 // { name: 'Name', area: 'Vijayanagar', speciality: 'What they cook', story: 'A short story.', fssai: 'Their FSSAI number', image: 'photos/chef-name.jpg' }
