@@ -26,7 +26,7 @@ Except for the gulab jamun photo, the current photos are licensed stock photos, 
 - Add real prices or keep `price: null` to show no price. Add checked `ingredients` and `allergens` to each dish. Never guess allergens.
 - If you have a sharper original logo (SVG, PDF, AI or a large PNG), use it to replace the current images. The supplied image is slightly blurred. `brand/logo-transparent.png` is the cleaned version.
 - Confirm the logo claims: "Freshly prepared", "Healthy & tasty" and "100% homemade".
-- Confirm every claim with the business: verified chefs, clean kitchens, hygienic food, small batches, no bulk cooking and no reheating.
+- Confirm every claim with the business: verified chefs, clean kitchens, hygienic food, small batches, bulk orders and no reheating.
 - Confirm the delivery areas and their spellings, the contact details and the FAQ answers.
 - When every claim, photo, area and FAQ is confirmed, set `claimsApproved: true`.
 - Ask a lawyer or compliance adviser to confirm the business structure and rules that apply, including the e-commerce, FSSAI and privacy rules. Ask a CA about GST.

@@ -220,7 +220,7 @@ ${courses.map(course).join('\n')}
 <section class="ribbons" aria-hidden="true">${marquee(menuNames.filter((_, i) => i % 2 === 0), 'one')}${marquee(menuNames.filter((_, i) => i % 2), 'two')}</section>
 
 <section class="statement"><div class="wrap">${eyebrow('Who cooks it')}
-<p data-lit>Every dish here starts in someone’s home. Not in a restaurant, and not in a cloud kitchen. A home chef ${photo('spices', 'inline')} cooks it in their own kitchen, in <em>small batches,</em> ${photo('egg-curry', 'inline')} with no bulk cooking and <em>no reheating.</em> ${photo('obbattu', 'inline')} That is Mani Ruchi, for all of <em>Bangalore.</em></p>
+<p data-lit>Every dish here starts in someone’s home. Not in a restaurant, and not in a cloud kitchen. A home chef ${photo('spices', 'inline')} cooks it in their own kitchen, in <em>small batches</em> or for <em>bulk orders,</em> ${photo('egg-curry', 'inline')} always fresh and with <em>no reheating.</em> ${photo('obbattu', 'inline')} That is Mani Ruchi, for all of <em>Bangalore.</em></p>
 <a class="btn" href="chefs.html">About our chefs</a></div></section>
 
 <section class="sideways" aria-label="Menu categories"><div class="pin"><div class="track">
@@ -275,7 +275,7 @@ ${pagehead('Real cooks, real <em>home</em> kitchens', 'Our home chefs cook fresh
 <section class="band"><div class="wrap">${chefs.length
     ? `<div class="chefs">${chefs.map(c => `<article class="chef">${img(c.image, c.name)}<h2>${esc(c.name)}</h2><p><strong>${esc(c.speciality)}</strong>, ${esc(c.area)}</p><p>${esc(c.story)}</p>${c.fssai ? `<p>FSSAI: ${esc(c.fssai)}</p>` : ''}</article>`).join('')}</div>`
     : `<div class="split">${scene('spices', 'Spoons of ground and whole spices on a dark surface')}<div><h2>Chef profiles are coming soon</h2><p class="lead">Soon you can meet the people behind the food here, with their areas, specialities and stories.</p><p>Do people always ask you to cook your best dish again? You could be one of our chefs.</p><a class="btn after" href="join.html">Become a home chef</a></div></div>`}</div></section>
-<section class="band"><div class="wrap"><h2 data-split>How our chefs <em>cook</em></h2><ul class="promises"><li><h3>In real homes</h3><p>Verified home chefs cook in their own clean kitchens.</p></li><li><h3>In small batches</h3><p>There is no bulk cooking, so your food is as fresh as possible.</p></li><li><h3>Without reheating</h3><p>Your food is cooked fresh, not warmed up again.</p></li></ul></div></section>`, closing);
+<section class="band"><div class="wrap"><h2 data-split>How our chefs <em>cook</em></h2><ul class="promises"><li><h3>In real homes</h3><p>Verified home chefs cook in their own clean kitchens.</p></li><li><h3>For any size of order</h3><p>From one family’s meal to a bulk order, every dish is cooked fresh.</p></li><li><h3>Without reheating</h3><p>Your food is cooked fresh, not warmed up again.</p></li></ul></div></section>`, closing);
 
 page('join.html', 'Become a home chef | Mani Ruchi',
   'Cook from your own kitchen in Bangalore and earn with every order. Contact Mani Ruchi to become a home chef.', `
