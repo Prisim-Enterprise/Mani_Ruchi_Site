@@ -3,6 +3,7 @@ import { writeFileSync, existsSync, readFileSync, rmSync, cpSync } from 'node:fs
 import { business as b, categories, dishes, courses, featured, desserts, chefs, faqs } from './content.mjs';
 import { credits } from './photo-credits.mjs';
 import { policies } from './policies.mjs';
+import { checked, sources, example } from './guide.mjs';
 
 // Vercel publishes public/, which is recreated by every build. The editable files in site/ are never deleted.
 const publicDir = new URL('./public/', import.meta.url);
@@ -95,6 +96,7 @@ const pot = '<svg class="pot" viewBox="0 0 48 48" aria-hidden="true"><path d="M8
 // Links in this file use page file names. page() turns them into clean addresses, for example menu.html#veg becomes /menu#veg.
 const address = file => `/${file.replace(/(^index)?\.html$/, '')}`;
 const nav = [['index.html', 'Home'], ['menu.html', 'Menu'], ['chefs.html', 'Our chefs'], ['join.html', 'Become a chef'], ['about.html', 'About']];
+const moreLinks = [['questions.html', 'Questions'], ['home-chef-guide.html', 'Home chef guide']];
 const legalLinks = [...policies.map(p => [p.file, p.name]), ['credits.html', 'Photo credits']];
 const year = new Date().getFullYear();
 const years = year > b.copyrightYear ? `${b.copyrightYear}–${year}` : b.copyrightYear;
@@ -103,7 +105,8 @@ const brand = `<a class="brand" href="index.html" aria-label="${esc(b.name)} hom
 const footLogo = `<a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="${esc(b.name)} home" width="600" height="600" loading="lazy"></a>`;
 
 const steps = list => `<ol class="steps">${list.map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join('')}</ol>`;
-const faqList = `<div class="faqs">${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+const answer = (f, file) => `<p>${esc(f.a)}${f.link && f.link[0] !== file ? ` <a href="${f.link[0]}">${esc(f.link[1])}</a>.` : ''}</p>`;
+const faqList = (list, file) => `<div class="faqs">${list.map(f => `<details><summary><h3>${esc(f.q)}</h3></summary>${answer(f, file)}</details>`).join('')}</div>`;
 const closing = `<section class="closing"><div class="closeplate" data-spin>${cutout('nonveg-meal')}</div><div class="wrap">${eyebrow('All of Bangalore')}<h2 data-split>Come <em>hungry.</em></h2><div class="actions"><a class="btn" href="menu.html">See the menu</a><a class="btn outline" href="tel:+${esc(b.phoneIntl)}">Call ${esc(b.phone)}</a><a class="btn outline" href="${instagramUrl}">Message us on Instagram</a></div></div></section>`;
 const pagehead = (h1, p, plate = '') => `<section class="pagehead${plate ? ' plated' : ''}">${plate ? `<div class="headplate" data-spin>${cutout(plate, false)}</div>` : ''}<div class="wrap"><h1 data-split>${h1}</h1><p>${p}</p></div></section>`;
 
@@ -111,15 +114,29 @@ const firstPlate = `cutouts/${courses[0].cutout}.webp`;
 const heroPreload = `<link rel="preload" as="image" href="assets/img/${firstPlate}"${responsive(firstPlate, 'plate').replace(' srcset=', ' imagesrcset=').replace(' sizes=', ' imagesizes=')} fetchpriority="high">`;
 const indexed = [];
 const motionButton = cls => `<button type="button" class="${cls}" data-motion hidden>Pause animations</button>`;
-function page(file, title, desc, main, end = '') {
+// Structured data for search engines. Describe only what visitors can see on the site.
+// Mani Ruchi is an Organization, not a Restaurant: the food is cooked in the chefs' own homes, and no address is published.
+const organization = {
+  '@type': 'Organization', '@id': `${origin}/#organization`, name: b.name, alternateName: b.kannada,
+  description: 'A platform that connects home chefs in Bangalore with people who love homemade food.',
+  telephone: `+${b.phoneIntl}`, ...(b.email && { email: b.email }), ...(b.legalName && { legalName: b.legalName }),
+  sameAs: [`https://www.instagram.com/${b.instagram}/`],
+  areaServed: { '@type': 'City', name: 'Bangalore', alternateName: 'Bengaluru' },
+  url: `${origin}/`, logo: `${origin}/assets/img/logo.webp`,
+};
+const website = { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: b.name, alternateName: b.kannada, inLanguage: 'en-IN', publisher: { '@id': `${origin}/#organization` } };
+const structuredData = (file, url, title, desc, { type = 'WebPage', crumb, about } = {}) => ({
+  '@context': 'https://schema.org',
+  '@graph': [organization, website,
+    { '@type': type, '@id': `${url}#webpage`, url, name: title, description: desc, inLanguage: 'en-IN', isPartOf: { '@id': `${origin}/#website` }, about: { '@id': `${origin}/#organization` }, ...(about && { mainEntity: { '@id': about['@id'] } }) },
+    ...(about ? [about] : []),
+    ...(file === 'index.html' ? [] : [{ '@type': 'BreadcrumbList', itemListElement: [['Home', `${origin}/`], [crumb || title.split(' | ')[0], url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }]),
+  ],
+});
+function page(file, title, desc, main, end = '', schema = {}) {
   const notFound = file === '404.html';
   const url = origin && !notFound ? `${origin}${address(file)}` : '';
   if (url) indexed.push(url);
-  const ld = {
-    '@context': 'https://schema.org', '@type': 'Organization', name: b.name, alternateName: b.kannada,
-    telephone: `+${b.phoneIntl}`, sameAs: [`https://www.instagram.com/${b.instagram}/`],
-    ...(origin && { url: `${origin}/`, logo: `${origin}/assets/img/logo.webp` }),
-  };
   const html = `<!doctype html>
 <html lang="en-IN"${file === 'index.html' ? ' class="home"' : ''}>
 <head>
@@ -127,9 +144,9 @@ function page(file, title, desc, main, end = '') {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${b.preview || notFound ? '<meta name="robots" content="noindex">' : ''}
+${b.preview || notFound ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="max-image-preview:large">'}
 ${url ? `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">` : ''}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${schema.about?.['@type'] === 'Article' ? 'article' : 'website'}">
 <meta property="og:site_name" content="${esc(b.name)}">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="${esc(title)}">
@@ -143,12 +160,11 @@ ${file === 'index.html' ? heroPreload : ''}
 <meta name="theme-color" content="#0b0908">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&family=DM+Mono&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Noto+Serif+Kannada:wght@400;700&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/anek-latin-latin-5e87c4e5.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/fraunces-latin-45899fe7.woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/boot.js"></script>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+${url ? `<script type="application/ld+json">${JSON.stringify(structuredData(file, url, title, desc, schema)).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -163,7 +179,7 @@ ${end}
 </main>
 <footer class="foot"><div class="wrap">
 <div>${footLogo}<p>Homemade food. Made with love.</p></div>
-<div><h2>Explore</h2>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
+<div><h2>Explore</h2>${[...nav, ...moreLinks].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h2>We serve</h2><p>${esc(b.areas.join(', '))}</p></div>
 <div><h2>Get in touch</h2><a href="tel:+${esc(b.phoneIntl)}">${esc(b.phone)}</a><a href="https://www.instagram.com/${esc(b.instagram)}/">@${esc(b.instagram)}</a>${b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ''}</div>
 <div class="legal"><nav aria-label="Policies and credits">${legalLinks.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
@@ -205,8 +221,8 @@ const course = (c, i) => {
 const marquee = (names, cls) => { const row = names.map((n, i) => `<span${i % 2 ? ' class="line"' : ''}>${esc(n)}</span><i>✦</i>`).join(''); return `<div class="marquee ${cls}"><div>${row}</div><div>${row}</div></div>`; };
 const menuNames = dishes.map(d => d.name);
 
-page('index.html', 'Mani Ruchi | Homemade food in Bangalore',
-  'Homemade meals, snacks, pickles, sweets and desserts from home chefs in Bangalore. See the Mani Ruchi menu.', `
+page('index.html', 'Homemade food in Bangalore by home chefs | Mani Ruchi',
+  'Homemade South Indian meals, snacks, pickles and sweets, cooked by home chefs in their own kitchens across Bangalore (Bengaluru). See the menu.', `
 <section class="stage" aria-label="Dishes from our menu"><div class="pin">
 <div class="glow"></div><canvas class="back" aria-hidden="true"></canvas>
 <h1>Homemade food from home chefs in Bangalore</h1>
@@ -248,7 +264,7 @@ ${categories.map((c, i) => `<a class="kind" href="menu.html#${c.id}"><div class=
 
 <section class="band earn"><div class="wrap"><div class="tabletitle"><div>${eyebrow('Become a chef')}<h2 data-split>Love cooking? <em>Earn</em> from your own kitchen.</h2></div><div><p>Homemakers, passionate cooks, retired people and anyone who loves cooking can apply.</p><a class="btn" href="join.html">Become a home chef</a></div></div>${steps(chefSteps)}</div></section>
 
-<section class="band"><div class="wrap split top"><h2 data-split>Common <em>questions</em></h2>${faqList}</div></section>`, closing);
+<section class="band"><div class="wrap split top"><div><h2 data-split>Common <em>questions</em></h2><a class="btn outline after" href="questions.html">See all questions</a></div>${faqList(faqs.filter(f => f.home))}</div></section>`, closing);
 
 const dishInfo = d => {
   const chef = d.chef && chefs.find(c => c.name === d.chef);
@@ -263,37 +279,129 @@ ${img(d.image, d.name, 'pic')}
 <div class="dishtext"><h3><span class="diet ${d.diet}-mark" role="img" aria-label="${d.diet === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}"></span>${esc(d.name)}</h3><p>${esc(d.text)}</p>
 ${dishInfo(d)}${d.price == null ? '' : `<p class="price">₹${Number(d.price)}</p>`}</div></article>`;
 
-page('menu.html', 'Menu | Mani Ruchi',
-  'Browse veg and non-veg meals, snacks, salads, pickles, sweets and desserts from Mani Ruchi.', `
-${pagehead('Our <em>menu</em>', 'See our meals, snacks, salads, pickles, sweets and desserts.', 'veg-meal')}
-<div class="chips"><div class="wrap" role="group" aria-label="Filter the menu"><button type="button" data-filter="all" aria-pressed="true">All</button>${categories.map(c => `<button type="button" data-filter="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div></div>
-<section class="band menuband" aria-label="Menu"><div class="wrap">${categories.map(c => `<section class="group" data-group="${c.id}" aria-labelledby="h-${c.id}"><h2 id="h-${c.id}">${esc(c.name)}</h2><div class="dishes">${dishes.filter(d => d.category === c.id).map(dishCard).join('')}</div></section>`).join('')}</div></section>`);
+const menuData = {
+  '@type': 'Menu', '@id': `${origin}/menu#menu`, name: `${b.name} menu`, url: `${origin}/menu`, inLanguage: 'en-IN',
+  hasMenuSection: categories.map(c => ({
+    '@type': 'MenuSection', name: c.name, description: c.text, url: `${origin}/menu#${c.id}`,
+    hasMenuItem: dishes.filter(d => d.category === c.id).map(d => ({
+      '@type': 'MenuItem', name: d.name, ...(d.kannada && { alternateName: d.kannada }), description: d.text, url: `${origin}/menu#dish-${d.id}`,
+      ...(d.diet === 'veg' && { suitableForDiet: 'https://schema.org/VegetarianDiet' }),
+      ...(d.price != null && { offers: { '@type': 'Offer', price: d.price, priceCurrency: 'INR' } }),
+    })),
+  })),
+};
 
-page('chefs.html', 'Our home chefs | Mani Ruchi',
+page('menu.html', 'Homemade meals, snacks, pickles and sweets menu | Mani Ruchi',
+  'See homemade biryani, masala dosa, idli, pickles, Mysore pak, obbattu and more on the Mani Ruchi menu, cooked by home chefs in Bangalore.', `
+${pagehead('Our homemade <em>menu</em>', 'See our meals, snacks, salads, pickles, sweets and desserts.', 'veg-meal')}
+<div class="chips"><div class="wrap" role="group" aria-label="Filter the menu"><button type="button" data-filter="all" aria-pressed="true">All</button>${categories.map(c => `<button type="button" data-filter="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div></div>
+<section class="band menuband" aria-label="Menu"><div class="wrap">${categories.map(c => `<section class="group" data-group="${c.id}" aria-labelledby="h-${c.id}"><h2 id="h-${c.id}">${esc(c.name)}</h2><div class="dishes">${dishes.filter(d => d.category === c.id).map(dishCard).join('')}</div></section>`).join('')}</div></section>`, '', { type: 'CollectionPage', crumb: 'Menu', about: menuData });
+
+page('chefs.html', 'Home chefs in Bangalore | Mani Ruchi',
   'Mani Ruchi connects food lovers with verified home chefs who cook in their own kitchens in Bangalore.', `
 ${pagehead('Real cooks, real <em>home</em> kitchens', 'Our home chefs cook fresh food in small batches.', 'paddu')}
 <section class="band"><div class="wrap">${chefs.length
     ? `<div class="chefs">${chefs.map(c => `<article class="chef">${img(c.image, c.name)}<h2>${esc(c.name)}</h2><p><strong>${esc(c.speciality)}</strong>, ${esc(c.area)}</p><p>${esc(c.story)}</p>${c.fssai ? `<p>FSSAI: ${esc(c.fssai)}</p>` : ''}</article>`).join('')}</div>`
     : `<div class="split">${scene('spices', 'Spoons of ground and whole spices on a dark surface')}<div><h2>Chef profiles are coming soon</h2><p class="lead">Soon you can meet the people behind the food here, with their areas, specialities and stories.</p><p>Do people always ask you to cook your best dish again? You could be one of our chefs.</p><a class="btn after" href="join.html">Become a home chef</a></div></div>`}</div></section>
-<section class="band"><div class="wrap"><h2 data-split>How our chefs <em>cook</em></h2><ul class="promises"><li><h3>In real homes</h3><p>Verified home chefs cook in their own clean kitchens.</p></li><li><h3>For any size of order</h3><p>From one family’s meal to a bulk order, every dish is cooked fresh.</p></li><li><h3>Without reheating</h3><p>Your food is cooked fresh, not warmed up again.</p></li></ul></div></section>`, closing);
+<section class="band"><div class="wrap"><h2 data-split>How our chefs <em>cook</em></h2><ul class="promises"><li><h3>In real homes</h3><p>Verified home chefs cook in their own clean kitchens.</p></li><li><h3>For any size of order</h3><p>From one family’s meal to a bulk order, every dish is cooked fresh.</p></li><li><h3>Without reheating</h3><p>Your food is cooked fresh, not warmed up again.</p></li></ul></div></section>`, closing, { crumb: 'Our chefs' });
 
-page('join.html', 'Become a home chef | Mani Ruchi',
+page('join.html', 'Become a home chef in Bangalore | Mani Ruchi',
   'Cook from your own kitchen in Bangalore and earn with every order. Contact Mani Ruchi to become a home chef.', `
 ${pagehead('Cook at home. <em>Earn</em> from every order.', 'Choose your own dishes and timings. You do the cooking, and we take care of delivery.', 'masala-dosa')}
 <section class="band"><div class="wrap split top"><div><h2>How it works</h2>${steps(chefSteps)}
 <h2 class="gap">Who can apply?</h2><ul class="ticks"><li>Homemakers</li><li>Passionate cooks</li><li>Retired people</li><li>Anyone who loves cooking</li></ul>
-<p>Ask the team about kitchen checks, food-safety registration, earnings and payments before you start.</p></div>
+<p>Ask the team about kitchen checks, food-safety registration, earnings and payments before you start.</p>
+<p class="after">New to selling food? Our <a href="home-chef-guide.html">home chef guide</a> explains FSSAI registration, kitchen hygiene and pricing.</p></div>
 <div class="slip"><h2>Contact us to join</h2>
 <p>Call us or message us on Instagram. Tell us your name, your area and the dishes you cook best.</p>
 <a class="btn" href="tel:+${esc(b.phoneIntl)}">Call ${esc(b.phone)}</a><a class="btn outline" href="${instagramUrl}">Message us on Instagram</a>
-<p class="hint">Our <a href="privacy.html">Privacy policy</a> explains how we use your details.</p></div></div></section>`);
+<p class="hint">Our <a href="privacy.html">Privacy policy</a> explains how we use your details.</p></div></div></section>
+<section class="band"><div class="wrap split top"><h2>Questions from <em>home chefs</em></h2>${faqList(faqs.filter(f => f.group === 'chefs'), 'join.html')}</div></section>`, '', { crumb: 'Become a chef' });
 
-page('about.html', 'About and contact | Mani Ruchi',
-  'Learn about Mani Ruchi, the home chef platform serving all of Bangalore, and contact the team.', `
+page('about.html', 'About Mani Ruchi | Home chef platform in Bangalore',
+  'Mani Ruchi connects home chefs with people who love homemade food, across Bangalore (Bengaluru). Read about us, or call or message the team.', `
 ${pagehead('Homemade food, <em>shared</em> with more homes', 'Mani Ruchi connects talented home chefs with people who love homemade food.', 'chicken-curry')}
 <section class="band"><div class="wrap split"><div><h2>Good for those who cook and those who eat</h2><p class="lead">Customers get hygienic, fresh and tasty food. Home chefs earn from what they love doing.</p><p>Every order supports a local home chef. Together, we build a community of love.</p></div>${scene('banana-leaf-meal', 'Rice, papad and side dishes on a banana leaf')}</div></section>
 <section class="band" id="contact"><div class="wrap"><h2 data-split>Talk to <em>us</em></h2><div class="contacts"><a href="tel:+${esc(b.phoneIntl)}"><span>Call</span><strong>${esc(b.phone)}</strong></a><a href="https://www.instagram.com/${esc(b.instagram)}/"><span>Instagram</span><strong>@${esc(b.instagram)}</strong></a></div></div></section>
-<section class="band"><div class="wrap split top"><h2>Common questions</h2>${faqList}</div></section>`);
+<section class="band"><div class="wrap split top"><h2>Common questions</h2><div><p class="lead">How to order, what is on the menu, allergies, and how to join as a home chef.</p><a class="btn outline" href="questions.html">See all questions</a></div></div></section>`, '', { type: 'AboutPage', crumb: 'About' });
+
+page('questions.html', 'Questions about ordering and joining | Mani Ruchi',
+  'How to order homemade food in Bangalore from Mani Ruchi, what it costs, allergies, bulk orders, cancellations, and how to join as a home chef.', `
+${pagehead('Your <em>questions,</em> answered', 'How to order homemade food in Bangalore, and how to cook with us.', 'paddu')}
+${[['food', 'Ordering food'], ['chefs', 'Cooking with us']].map(([group, heading]) => `<section class="band answers"><div class="wrap"><h2>${heading}</h2><div class="policy">${faqs.filter(f => f.group === group).map(f => `<section><h3>${esc(f.q)}</h3>${answer(f)}</section>`).join('')}</div></div></section>`).join('\n')}`, closing, { crumb: 'Questions' });
+
+const rupees = n => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const batchCost = example.costs.reduce((sum, [, cost]) => sum + cost, 0);
+const portionCost = batchCost / example.portions;
+const cite = key => `<a class="cite" href="${sources[key][1]}">FSSAI: ${esc(sources[key][0])}</a>`;
+const guideTitle = 'How to start selling home-cooked food in Bangalore';
+const guideDesc = 'FSSAI registration for home chefs in Bangalore: who needs it, the ₹100 fee, how to apply, kitchen hygiene, and how to price your food.';
+page('home-chef-guide.html', 'Home chef guide: FSSAI and pricing in Bangalore | Mani Ruchi', guideDesc, `
+${pagehead('How to start selling <em>home-cooked</em> food in Bangalore', 'FSSAI registration, kitchen hygiene and pricing, in simple steps.', 'veg-meal')}
+<section class="band"><div class="wrap guide">
+<p class="byline">By the <a href="about.html">Mani Ruchi team</a>. Rules checked against FSSAI documents on <time datetime="${checked.iso}">${checked.text}</time>.</p>
+<p class="lead">To sell home-cooked food in Bangalore, most home cooks need FSSAI registration. It costs ₹100 a year, covers yearly sales of up to ₹1.5 crore, and has no renewal date. If you cater for events, you need a State licence instead, even if your sales are small.</p>
+
+<section><h2>Do I need FSSAI registration or a licence?</h2>
+<p>It depends on your yearly sales (turnover) and the kind of food business you run. These limits have applied since 1 April 2026. Many older guides still give the old registration limit of ₹12 lakh.</p>
+<div class="tablebox" role="region" aria-label="FSSAI registration and licence limits" tabindex="0"><table><thead><tr><th scope="col">Your business</th><th scope="col">Yearly sales</th><th scope="col">What you need</th></tr></thead><tbody>
+<tr><th scope="row">Cooking and selling food from home</th><td>Up to ₹1.5 crore</td><td>Registration, ₹100 a year</td></tr>
+<tr><th scope="row">Cooking and selling food from home</th><td>Above ₹1.5 crore, up to ₹50 crore</td><td>State licence</td></tr>
+<tr><th scope="row">Catering</th><td>Up to ₹50 crore</td><td>State licence</td></tr>
+<tr><th scope="row">Any food business</th><td>Above ₹50 crore</td><td>Central licence</td></tr></tbody></table></div>
+<p>${cite('order')}<br>${cite('kinds')}</p></section>
+
+<section><h2>Does a bulk order make me a caterer?</h2>
+<p>It might. FSSAI describes a caterer as a food business that prepares, stores, serves or transports food for a group at the venue of a ceremony, celebration, ritual or institution. Caterers cannot use the basic registration. If you plan to cook for weddings, pujas or office events, ask your local food safety office which one you need before you accept the order.</p>
+<p>${cite('kinds')}<br>${cite('regs')}</p></section>
+
+<section><h2>How do I apply for FSSAI registration?</h2>
+<ol class="numbered"><li>Open <a href="${sources.portal[1]}">FoSCoS</a>, the FSSAI application website.</li>
+<li>Choose your State and your kind of business. Check the “Documents required” list for that kind of business.</li>
+<li>Fill in Form A, the registration form. Include the signed declaration that you follow the basic hygiene rules.</li>
+<li>Pay the fee. It is ₹100 for each year, and you can pay for several years at once.</li>
+<li>Wait for the decision. The rules give the authority 7 days to register you, reject the application with written reasons, or order an inspection. After an inspection, the decision is due within 30 days.</li>
+<li>Display your registration certificate and photo identity card where you cook.</li></ol>
+<p>${cite('regs')}<br>${cite('faq')}</p></section>
+
+<section><h2>Do I have to renew my registration?</h2>
+<p>No. A registration issued on or after 1 April 2026 stays valid unless it is suspended, cancelled or surrendered. You must still pay the yearly fee. If you miss it, your registration is treated as suspended, and you cannot sell food until you have paid the fee and the penalty.</p>
+<p>${cite('faq')}<br>${cite('regs')}</p></section>
+
+<section><h2>What hygiene rules must my home kitchen follow?</h2>
+<p>Part I of Schedule 4 lists the basic rules for registered food businesses. These are the main ones for a home kitchen:</p>
+<ul class="ticks"><li>Keep the kitchen clean, well lit and well ventilated, with enough space to work.</li>
+<li>Keep insects out. Fit nets or screens on windows and doors where needed.</li>
+<li>Use drinking-quality water for cooking and washing.</li>
+<li>Wash and dry all equipment at the end of each day.</li>
+<li>Wear a clean apron, gloves and a head cover.</li>
+<li>Wash your hands with soap before you start and every time you use the toilet.</li>
+<li>Do not cook for others when you have an infectious illness. Keep cuts covered.</li></ul>
+<p>${cite('regs')}</p></section>
+
+<section><h2>How do I price home-cooked food?</h2>
+<p>Add up everything one batch costs, including your own time. Divide by the number of portions, then add your profit. This example uses made-up numbers to show the method. They are not Mani Ruchi rates.</p>
+<div class="tablebox" role="region" aria-label="Example of pricing one batch" tabindex="0"><table><thead><tr><th scope="col">Example: ${example.portions} portions</th><th scope="col">Amount</th></tr></thead><tbody>
+${example.costs.map(([name, cost]) => `<tr><th scope="row">${esc(name)}</th><td>${rupees(cost)}</td></tr>`).join('\n')}
+<tr><th scope="row">Total for the batch</th><td>${rupees(batchCost)}</td></tr>
+<tr><th scope="row">Cost of one portion</th><td>${rupees(portionCost)}</td></tr>
+<tr><th scope="row">Price with ${example.profit}% added for profit</th><td>${rupees(portionCost * (1 + example.profit / 100))}</td></tr></tbody></table></div>
+<p>Delivery and platform charges are not included. Ask about them before you set a price.</p></section>
+
+<section><h2>What should I cook first?</h2>
+<p>Start with a few dishes you already make well and can repeat with the same taste and portion size. For each one, write down every ingredient and note common allergens such as milk, nuts, wheat, soy, sesame and egg. Customers will ask, and you should be able to answer without guessing.</p></section>
+
+<section><h2>How do I start with Mani Ruchi?</h2>
+<p>Call <a href="tel:+${esc(b.phoneIntl)}">${esc(b.phone)}</a> or message <a href="${instagramUrl}">@${esc(b.instagram)}</a> on Instagram. Tell us your name, your area and the dishes you cook best. You choose your dishes and timings, and we take care of delivery.</p>
+<a class="btn after" href="join.html">Become a home chef</a></section>
+
+<p class="hint">This is general information, not legal advice. Rules and fees can change, so check FoSCoS or ask your local food safety office before you apply.</p>
+</div></section>`, '', { crumb: 'Home chef guide', about: {
+  '@type': 'Article', '@id': `${origin}/home-chef-guide#article`, headline: guideTitle, description: guideDesc, inLanguage: 'en-IN',
+  dateModified: checked.iso, image: `${origin}/assets/img/share.jpg`, mainEntityOfPage: { '@id': `${origin}/home-chef-guide#webpage` },
+  author: { '@id': `${origin}/#organization` }, publisher: { '@id': `${origin}/#organization` },
+  citation: Object.values(sources).map(([name, url]) => ({ '@type': 'CreativeWork', name, url })),
+} });
 
 page('credits.html', 'Photo credits | Mani Ruchi', 'Sources, photographers and licences for the photos on the Mani Ruchi website.', `
 ${pagehead('Photo <em>credits</em>', 'Thank you to these photographers. Their photos illustrate types of food and are not photos of Mani Ruchi food.')}
@@ -328,5 +436,5 @@ if (sitemap) {
 
 cpSync(out, publicDir, { recursive: true });
 
-console.log(`Built ${7 + policies.length} pages in site/`);
+console.log(`Built ${indexed.length + 1} pages in site/`);
 if (missing.length) console.log(`Before launch, complete in content.mjs: ${missing.join(', ')}`);

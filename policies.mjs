@@ -17,7 +17,7 @@ export const policies = [
       ]],
       ['Who can see them', [
         'We share only what is needed with the home chef preparing your order and the person delivering it. We may also share details when the law requires it.',
-        'Instagram handles messages under its own privacy policy. Our website host may process technical details, such as your IP address, to run and protect the website. The fonts come from Google, so Google also receives your IP address and browser details.',
+        'Instagram handles messages under its own privacy policy. Our website host may process technical details, such as your IP address, to run and protect the website.',
       ]],
       ['What stays on your device', [
         'This website does not save your menu choices or personal details in your browser.',

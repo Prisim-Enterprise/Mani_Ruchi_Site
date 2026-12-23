@@ -1,5 +1,15 @@
 /* A dark, cinematic table: near-black background, one lit dish at a time, big soft serif type, turmeric highlights.
    The "motion" class comes from boot.js. Without it (no JavaScript, or reduced motion) every section is a plain, still layout. */
+/* Fonts are hosted here, not loaded from Google. Their licences are in assets/fonts/. */
+@font-face { font-family: "Anek Latin"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/anek-latin-latin-ext-8b5f64e6.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Anek Latin"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/anek-latin-latin-5e87c4e5.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/dm-mono-latin-ext-a52e19eb.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/dm-mono-latin-e1896b13.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 300 900; font-display: swap; src: url("fonts/fraunces-italic-latin-ext-45108eac.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 300 900; font-display: swap; src: url("fonts/fraunces-italic-latin-0a5dbb9d.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/fraunces-latin-ext-c7a76c62.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/fraunces-latin-45899fe7.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Noto Serif Kannada"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/noto-serif-kannada-kannada-55a87da5.woff2") format("woff2"); unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835; }
 :root {
   color-scheme: dark;
   --bg: #0b0908; --bg2: #14100d; --cream: #f7ecda; --soft: #b9ab98; --line: #f7ecda24; --accent: #f2a93b;
@@ -256,6 +266,7 @@ img.lit.now { scale: 1; }
 .faqs { border-top: 1px solid var(--line); }
 .faqs details { border-bottom: 1px solid var(--line); }
 .faqs summary { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.375rem; font: 350 1.4375rem/1.25 var(--serif); cursor: pointer; list-style: none; transition: color .25s; }
+.faqs h3 { font: inherit; letter-spacing: inherit; }
 .faqs summary:hover, .faqs details[open] summary { color: var(--accent); }
 .faqs summary::-webkit-details-marker { display: none; }
 .faqs summary::after { content: "+"; font-size: 1.75rem; line-height: .9; color: var(--accent); transition: rotate .35s var(--ease); }
@@ -322,6 +333,27 @@ img.lit.now { scale: 1; }
 .policy h2 { margin-bottom: 1rem; font-size: 1.875rem; }
 .policy h3 { margin-top: 1rem; }
 .policy p + p { margin-top: .75rem; }
+
+.answers + .answers { padding-top: 0; }
+.answers h2 { margin-bottom: 2.5rem; font-size: clamp(2.25rem, 4.2vw, 4rem); }
+.answers h3 { margin: 0 0 .75rem; }
+
+/* ---------- Home chef guide ---------- */
+.guide { max-width: 52rem; }
+.guide .lead { margin-block: 1rem 0; font-size: 1.5rem; }
+.guide .byline { color: var(--soft); }
+.guide section { margin-top: 4rem; }
+.guide h2 { margin-bottom: 1.25rem; font-size: clamp(1.875rem, 3.4vw, 2.75rem); }
+.guide section > p + p, .guide .tablebox + p, .guide ol + p { margin-top: 1rem; }
+.guide .hint { margin-top: 4rem; }
+.cite { font-size: 1rem; color: var(--soft); overflow-wrap: anywhere; }
+.numbered { padding-left: 1.5rem; list-style: decimal; }
+.numbered li { padding: .375rem 0 .375rem .5rem; }
+.numbered li::marker { color: var(--accent); }
+.tablebox { margin-top: 1.5rem; overflow-x: auto; }
+.tablebox table { width: 100%; border-collapse: collapse; text-align: left; }
+.tablebox :is(th, td) { padding: .875rem 1rem .875rem 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; }
+.tablebox thead th { color: var(--accent); font-weight: 600; }
 
 .closing { position: relative; overflow: hidden; padding-block: clamp(5rem, 12vw, 12rem) 0; text-align: center; }
 .closing .wrap { position: relative; z-index: 1; padding-bottom: min(46vw, 34rem); }

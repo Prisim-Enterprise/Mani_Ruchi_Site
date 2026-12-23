@@ -15,18 +15,18 @@ export const business = {
   // The live site (preview: false) will not build until the required ones are filled in.
   legalName: '', // Required: full registered business name
   address: '', // Required: full business address
-  fssai: '', // Required: Mani Ruchi's own FSSAI licence number
+  fssai: '', // Required: Mani Ruchi's own FSSAI licence number. FSSAI's list says e-commerce food businesses need a Central licence whatever their sales, so ask your adviser which licence applies
   grievance: { name: '', designation: '', phone: '', email: '' }, // Required: name, designation, and a phone or email
   email: '', // Optional: customer support email
   gstin: '', // Add if registered for GST
   copyrightYear: 2026, // Year the website was first published
   policiesApproved: false, // Change to true only after the business and a lawyer approve policies.mjs
   // Change these to true only after the business has really checked them.
-  claimsApproved: false, // Every claim (including in the logo), FAQ, delivery area and photo is correct
+  claimsApproved: false, // Every claim (including in the logo), FAQ, delivery area and photo is correct, and so is the home chef guide (guide.mjs)
   complianceApproved: false, // An adviser has checked that all required seller, chef, FSSAI, food and price details are shown
   policyDate: '', // Required: date the policies were approved, for example '15 January 2027'
 
-  areas: ['All of Bangalore'],
+  areas: ['All of Bangalore (Bengaluru)'],
 };
 
 export const categories = [
@@ -99,10 +99,24 @@ export const desserts = ['semiya-payasam', 'rava-kesari', 'carrot-halwa', 'rasma
 // { name: 'Name', area: 'Vijayanagar', speciality: 'What they cook', story: 'A short story.', fssai: 'Their FSSAI number', image: 'photos/chef-name.jpg' }
 export const chefs = [];
 
+// Questions and answers, shown on the Questions page. Keep each answer true, short and complete on its own.
+// home: true also shows it on the home page. Everything in 'chefs' also shows on the Become a chef page.
+// link: [page file, link text] adds a link after the answer.
+const vegCount = dishes.filter(d => d.diet === 'veg').length;
 export const faqs = [
-  ['Is Mani Ruchi a cloud kitchen?', 'No. Mani Ruchi is a platform that connects home chefs with food lovers. Each chef cooks in their own home kitchen.'],
-  ['Can I order on this website?', 'No. You can see the menu here, but you cannot place an order. If you have a question, call us or message us on Instagram.'],
-  ['Which areas do you serve?', 'We serve all of Bangalore.'],
-  ['Is there an app?', 'The Mani Ruchi app is being built. Until it is ready, you can call us or message us on Instagram.'],
-  ['Who can join as a home chef?', 'Homemakers, passionate cooks, retired people and anyone who loves cooking can apply.'],
+  { group: 'food', home: true, q: 'What is Mani Ruchi?', a: 'Mani Ruchi is a platform that connects home chefs in Bangalore (Bengaluru) with people who want homemade food. Each chef cooks in their own home kitchen. It is not a restaurant or a cloud kitchen.' },
+  { group: 'food', home: true, q: 'How do I order homemade food from Mani Ruchi?', a: `Call ${business.phone} or message @${business.instagram} on Instagram. This website shows the menu, but you cannot order or pay on it. Before you agree to an order, we confirm the chef, dishes, total price, delivery charge, delivery time and payment method.` },
+  { group: 'food', home: true, q: 'Which areas do you serve?', a: 'We serve all of Bangalore (Bengaluru).' },
+  { group: 'food', home: true, q: 'How much does the food cost?', a: dishes.some(d => d.price != null) ? 'Prices are shown on the menu. We confirm the total price, including any delivery charge, before you agree to an order.' : 'Prices are not on the website yet. Call or message us, and we will tell you the total price and any delivery charge before you agree to an order.' },
+  { group: 'food', q: 'What food is on the menu?', a: `The menu has ${dishes.length} dishes: veg meals, non-veg meals, snacks, salads, pickles, and sweets and desserts. They include idli and sambar, masala dosa, chicken biryani, Mysore pak and obbattu. A dish may not always be available.`, link: ['menu.html', 'See the menu'] },
+  { group: 'food', q: 'Do you have vegetarian food?', a: `Yes. ${vegCount} of the ${dishes.length} dishes on the menu are vegetarian. Every dish has a green mark for vegetarian or a red-brown mark for non-vegetarian.` },
+  { group: 'food', q: 'Do you take bulk orders?', a: 'Yes. Home chefs cook small batches and bulk orders. Call or message us with the date, the number of people and the dishes you want, and we will check what is possible.' },
+  { group: 'food', q: 'What should I do if I have a food allergy?', a: 'Tell us every time you order, and check the ingredients with us before you agree. Home kitchens may handle nuts, milk, wheat, soy, sesame, egg, fish and shellfish. Do not order if you cannot get the information you need to eat safely.' },
+  { group: 'food', q: 'Can I cancel an order?', a: 'You can cancel free of charge before your order is confirmed. After that, contact us as soon as possible, because the chef may have started cooking. We explain any cancellation charge before you confirm.', link: ['refunds.html', 'Read about cancellations and refunds'] },
+  { group: 'food', q: 'Is there a Mani Ruchi app?', a: 'The Mani Ruchi app is being built. Until it is ready, you can call us or message us on Instagram.' },
+  { group: 'chefs', home: true, q: 'Who can join as a home chef?', a: 'Homemakers, passionate cooks, retired people and anyone who loves cooking can apply. You cook in your own kitchen and choose your own dishes and timings.', link: ['join.html', 'Become a home chef'] },
+  { group: 'chefs', q: 'How do I join Mani Ruchi as a home chef?', a: `Call ${business.phone} or message @${business.instagram} on Instagram. Tell us your name, your area in Bangalore and the dishes you cook best.` },
+  { group: 'chefs', q: 'Do home chefs need FSSAI registration?', a: 'Yes. Anyone who makes food to sell must register with FSSAI or hold a licence. Registration covers yearly sales of up to ₹1.5 crore and costs ₹100 a year. Caterers need a State licence instead, even with small sales.', link: ['home-chef-guide.html', 'Read the home chef guide'] },
+  { group: 'chefs', q: 'Who delivers the food?', a: 'Mani Ruchi takes care of delivery. The chef does the cooking.' },
+  { group: 'chefs', q: 'How much can a home chef earn?', a: 'It depends on your prices, your costs and how many orders you cook. Before you start, ask us how much you are paid for each order, when you are paid, and whether there are any charges.' },
 ];

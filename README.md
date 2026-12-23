@@ -3,13 +3,15 @@
 To view the website on your computer, run `npm start` and open http://localhost:3000. Opening the files in `site/` directly will not work, because links use clean addresses such as `/menu`.
 
 ## Change the content
-1. Edit business details, areas, categories, dishes, prices, chefs and FAQs in `content.mjs`. The legal policies are in `policies.mjs`, and other page text is in `build.mjs`.
+1. Edit business details, areas, categories, dishes, prices, chefs and FAQs in `content.mjs`. The legal policies are in `policies.mjs`, the home chef guide's sources and pricing example are in `guide.mjs`, and other page text is in `build.mjs`.
 2. Put food photos in `site/assets/img/photos/` (landscape, about 1080 x 900). Put round dishes with transparent backgrounds in `site/assets/img/cutouts/`. Then use their names in `content.mjs`, for example `photos/my-dish.jpg`. The other home page pictures, the dish at the top of each page, and the Chefs and About photos are set in `build.mjs`.
 3. Run `npm run build` in this folder. Node.js 22 is required, but there is nothing to install.
 
 Do not edit the `.html` files in `site/`. Each build replaces them. The build also replaces `robots.txt` and `sitemap.xml`. Styles are in `site/assets/style.css`. The code for the phone navigation and menu filters is in `site/assets/app.js`. The scroll animations are in `site/assets/motion.js`. `site/assets/boot.js` turns them on before the page is drawn, and leaves them off for visitors who ask their device for reduced motion. Those visitors, and visitors without JavaScript, see a still version of every section. Keep that version and the "Pause animations" button working.
 
 The dishes that take turns at the top of the home page are the `courses` in `content.mjs`. Each one has a round cut-out, a giant word, a highlight colour and a set of ingredients that fly out. Use only round dishes photographed from directly above, cut out to the edge of the plate. The home page menu list is `featured` and the desserts list is `desserts`, both in `content.mjs`. Every dish in `desserts` needs a `kannada` name, which shows when someone points at it.
+
+The fonts are in `site/assets/fonts/`, with their licences. They are set at the top of `style.css`, and `build.mjs` loads the two main ones early. If you change a font file, give it a new name, because browsers keep fonts for a year.
 
 `vercel.json` blocks styles written inside the HTML (`style="..."`), so put styles in `style.css` or set them from `motion.js`.
 
@@ -20,6 +22,14 @@ Smaller copies of the current photos are in `site/assets/img/small/`. If you rep
 
 Except for the gulab jamun photo, the current photos are licensed stock photos, not Mani Ruchi food. The gulab jamun photo was supplied for this site. Its source and licence are not known, and its entry on the Photo credits page says so. When you know them, fill in the details of the "Gulab jamun" entry in `photo-credits.mjs`. The sources and licences of the other photos are also in `photo-credits.mjs`, which creates the Photo credits page. Keep the credit for every CC BY photo you use. Remove a credit only when its photo, and any cut-out made from it, is no longer used.
 
+## Search engines
+- Each page's title and description are the second and third values passed to `page()` in `build.mjs`. Keep titles under about 60 characters and descriptions under about 155.
+- The structured data (business, website, page, breadcrumbs and menu) is made from `content.mjs`. Prices appear in it when you add them. It describes Mani Ruchi as an organisation, not a restaurant.
+- While `preview: true` is set, every page asks search engines not to list it and there is no `sitemap.xml`. Both change by themselves when you set `preview: false`.
+- After launch, add the site to Google Search Console and submit `https://www.maniruchi.com/sitemap.xml`.
+- The home chef guide states FSSAI rules and shows the date they were checked. Read the sources in `guide.mjs` again before launch and every few months. Correct the guide in `build.mjs` and the FSSAI answer in `content.mjs`, then update the date.
+- Browsers keep photos for a day. If you replace a photo and need everyone to see it at once, give it a new file name.
+
 ## Before launch
 - The gulab jamun photo is already on the website. Confirm that Mani Ruchi took it or has permission to use it, then complete its entry in `photo-credits.mjs`. The current entry does not give permission. If there is no permission, replace `gulab-jamun.webp` in both `photos/` and `cutouts/`. The supplied picture was only 475 x 500, so use a larger original if you have one.
 - Replace the stock photos with photos of the real food. This matters most on the menu, so customers are not misled.
@@ -27,7 +37,7 @@ Except for the gulab jamun photo, the current photos are licensed stock photos, 
 - If you have a sharper original logo (SVG, PDF, AI or a large PNG), use it to replace the current images. The supplied image is slightly blurred. `brand/logo-transparent.png` is the cleaned version.
 - Confirm the logo claims: "Freshly prepared", "Healthy & tasty" and "100% homemade".
 - Confirm every claim with the business: verified chefs, clean kitchens, hygienic food, small batches, bulk orders and no reheating.
-- Confirm the delivery areas and their spellings, the contact details and the FAQ answers.
+- Confirm the delivery areas and their spellings, the contact details, the FAQ answers and the home chef guide.
 - When every claim, photo, area and FAQ is confirmed, set `claimsApproved: true`.
 - Ask a lawyer or compliance adviser to confirm the business structure and rules that apply, including the e-commerce, FSSAI and privacy rules. Ask a CA about GST.
 - Add the legal name, address, Mani Ruchi's FSSAI number and grievance officer details to `content.mjs`. Add the GSTIN if there is one.
