@@ -14,7 +14,7 @@ const API = IS_LOCAL ? "http://localhost:3000/api" : ON_MANIRUCHI ? "https://api
 
 const STEPS = [
   { label: "About you", hint: "Name and contact" }, { label: "Your kitchen", hint: "Name and address" },
-  { label: "Licence and bank", hint: "FSSAI, ID, payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
+  { label: "Licence and bank", hint: "FSSAI and payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
   { label: "Documents", hint: "Proofs and photos" }, { label: "Payment", hint: "Registration fee" }, { label: "Review", hint: "Application and receipt" },
 ];
 const LAST = 4; /* last step of the form; payment and review follow on their own pages */
@@ -38,13 +38,15 @@ const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const DOCS = [
   { key: "profilePhoto", title: "Your photo", desc: "A clear, recent photo of your face.", icon: "user", required: true, images: true, via: "register", folder: "chefs" },
   { key: "fssaiCertificate", title: "FSSAI certificate", desc: "Registration or licence certificate.", icon: "shield", required: true, via: "register", folder: "documents", type: "fssai_license" },
-  { key: "idProof", title: "ID proof", desc: "The ID you selected in step 3.", icon: "card", required: true, via: "register", folder: "documents", type: "id_proof" },
+  { key: "aadhaar", title: "Aadhaar card", desc: "Front and back. You may hide the first 8 digits of the number.", icon: "card", required: true, via: "document", type: "aadhaar" },
+  { key: "pan", title: "PAN card", desc: "A clear copy of your PAN card.", icon: "card", required: true, via: "document", type: "pan" },
   { key: "addressProof", title: "Address proof", desc: "Electricity bill, rental agreement or Aadhaar.", icon: "home", required: false, via: "document", type: "address_proof" },
-  { key: "bankProof", title: "Bank proof", desc: "Cancelled cheque or first page of passbook.", icon: "bank", required: true, via: "document", type: "bank_proof" },
+  { key: "bankProof", title: "Cancelled cheque", desc: "A cancelled cheque, or the first page of your passbook.", icon: "bank", required: true, via: "document", type: "bank_proof" },
+  { key: "bankStatement", title: "Bank statement", desc: "A recent statement showing your name and account number. Remove the PDF password first.", icon: "bank", required: true, via: "document", type: "bank_statement", maxMb: 10 },
   { key: "kitchenPhotos", title: "Kitchen photos", desc: "Cooking area, storage and washing area. Up to 5 photos.", icon: "camera", required: true, images: true, multiple: 5, via: "document", type: "kitchen_photo" },
   { key: "foodPhotos", title: "Food photos", desc: "Dishes you have cooked. Up to 10 photos.", icon: "pot", required: false, images: true, multiple: 10, via: "register", folder: "food" },
 ];
-const MAX_BYTES = 5 * 1024 * 1024, IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -151,18 +153,19 @@ function loadDraft() {
 }
 function prefillFromServer() {
   const r = state.server && state.server.registration; if (!r) return;
-  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "idProofType", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
+  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
   setField("addressLine", (state.server.chefProfile && state.server.chefProfile.addressLine) || r.fullAddress);
   setField("accountNumber", r.accountNumber); setField("accountNumber2", r.accountNumber);
   setField("latitude", r.latitude); setField("longitude", r.longitude);
   if (Array.isArray(r.cuisines) && r.cuisines.length) state.chips.cuisines = r.cuisines.slice(0, 3);
   if (Array.isArray(r.foodCategories) && r.foodCategories.length) state.chips.foodCategories = r.foodCategories;
   /* Remember what the server already holds, so nothing has to be uploaded twice. */
-  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null; state.existing.idProof = r.idProof || null;
+  /* A document the team rejected does not count: it has to be uploaded again. */
+  const docs = (state.server.documents || []).filter((d) => d.status !== "rejected"), kept = (t) => docs.some((d) => d.type === t) || null;
+  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = kept("fssai_license") ? r.fssaiCertificate || null : null;
   state.existing.foodPhotos = Array.isArray(r.foodPhotos) ? r.foodPhotos : [];
-  const docs = state.server.documents || [];
-  state.existing.addressProof = docs.some((d) => d.type === "address_proof") || null;
-  state.existing.bankProof = docs.some((d) => d.type === "bank_proof") || null;
+  state.existing.addressProof = kept("address_proof"); state.existing.bankProof = kept("bank_proof");
+  state.existing.aadhaar = kept("aadhaar"); state.existing.pan = kept("pan"); state.existing.bankStatement = kept("bank_statement");
   state.existing.kitchenPhotos = docs.filter((d) => d.type === "kitchen_photo" && !/^Food Photo/i.test(d.label || ""));
 }
 const hasExisting = (d) => (d.multiple ? state.existing[d.key].length > 0 : !!state.existing[d.key]);
@@ -181,7 +184,7 @@ function go(n) {
   $("#dockBar").style.width = `${((n + 1) / STEPS.length) * 100}%`;
   $("#bar").style.width = `${((n + 1) / STEPS.length) * 100}%`;
   $("#back").style.visibility = n === 0 ? "hidden" : "";
-  $("#next").textContent = n === LAST ? "Save and pay" : "Continue";
+  $("#next").textContent = n === LAST ? saveLabel() : "Continue";
   $("#count").textContent = n === 4 ? docCountText() : STEPS[n].label;
   renderSteps(); window.scrollTo(0, 0);
 }
@@ -222,7 +225,7 @@ const fmtSize = (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` 
 function fileProblem(file, d) {
   const allowed = d.images ? IMG_TYPES : [...IMG_TYPES, "application/pdf"];
   if (!allowed.includes(file.type)) return d.images ? "use a JPG, PNG or WEBP image." : "use a JPG, PNG, WEBP or PDF file.";
-  if (file.size > MAX_BYTES) return `it is ${fmtSize(file.size)}; the limit is 5 MB.`; return "";
+  const mb = d.maxMb || 5; if (file.size > mb * 1048576) return `it is ${fmtSize(file.size)}; the limit is ${mb} MB.`; return "";
 }
 function docCountText() { const need = DOCS.filter((d) => d.required); return `${need.filter((d) => hasNew(d) || hasExisting(d)).length} of ${need.length} required documents added`; }
 function renderDocs() {
@@ -259,7 +262,7 @@ function bindDoc(d) {
         <div class="file-actions"><button type="button" class="textbtn" data-pick>Replace</button><button type="button" class="textbtn bad" data-rm="0">Remove</button></div></div>`;
     } else {
       body.innerHTML = keptLine + `<div class="drop" role="button" tabindex="0" data-pick aria-label="Upload ${d.title}">${svg("upload")}
-        <strong>Drop the file here or <u>browse</u></strong><small>${d.images ? "JPG, PNG or WEBP" : "JPG, PNG, WEBP or PDF"} · up to 5 MB</small></div>`;
+        <strong>Drop the file here or <u>browse</u></strong><small>${d.images ? "JPG, PNG or WEBP" : "JPG, PNG, WEBP or PDF"} · up to ${d.maxMb || 5} MB</small></div>`;
     }
     if (state.step === 4) $("#count").textContent = docCountText();
   }
@@ -279,6 +282,7 @@ function bindDoc(d) {
 
 /* ================= Submit ================= */
 async function uploadFile(item, folder) { const fd = new FormData(); fd.append("file", item.file); fd.append("folder", folder); return (await api("/uploads", { method: "POST", body: fd })).url; }
+const saveLabel = () => (isPaid() ? "Save changes" : "Save and pay");
 async function submit() {
   const btn = $("#next"), say = (t) => (btn.textContent = t); btn.disabled = true; $("#back").disabled = true;
   try {
@@ -298,9 +302,9 @@ async function submit() {
       address: [g("addressLine"), g("areaLocality"), g("city"), g("pincode")].join(", "),
       ...(g("latitude") ? { latitude: +g("latitude"), longitude: +g("longitude") } : {}),
       foodType: g("foodType"), cuisines: state.chips.cuisines, foodCategories: state.chips.foodCategories,
-      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"), idProofType: g("idProofType"),
+      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"),
       bankDetails: { accountHolderName: g("accountHolderName"), accountNumber: g("accountNumber"), ifscCode: g("ifscCode").toUpperCase(), bankName: g("bankName"), upiId: g("upiId") },
-      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, idProof: urls.idProof, foodPhotos: urls.foodPhotos || [] },
+      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, foodPhotos: urls.foodPhotos || [] },
       agreedToTerms: true,
     };
     const exists = state.server && state.server.chefProfile;
@@ -319,7 +323,7 @@ async function submit() {
     state.server = await api("/chefs/me/registration");
     if (isPaid()) { renderStatus(true); show("status"); } else { renderPay(); show("pay"); }
   } catch (e) { toast("We could not submit your application. " + e.message + " Your details are still here."); }
-  finally { btn.disabled = false; $("#back").disabled = false; say("Save and pay"); }
+  finally { btn.disabled = false; $("#back").disabled = false; say(saveLabel()); }
 }
 
 /* ================= Payment (Razorpay) ================= */
@@ -403,8 +407,15 @@ function renderStatus(justSent, justPaid) {
   const nowAt = ["rejected", "suspended"].includes(st) ? -1 : steps.findIndex(([, d]) => !d);
   $("#stTimeline").innerHTML = steps.map(([t, d], i) => `<li class="${d ? "done" : i === nowAt ? "now" : ""}">${t}${i === nowAt ? `<small>${i === 1 ? "Waiting for your payment" : "In progress"}</small>` : ""}</li>`).join("");
   const docs = s.documents || [], have = (t) => docs.filter((d) => d.type === t);
-  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").length], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
-  $("#stDocs").innerHTML = lines.map(([t, n]) => `<li><span class="dot ${n ? "y" : ""}">${n ? "✓" : ""}</span>${t}${n > 1 ? ` (${n})` : ""}</li>`).join("");
+  /* Each document with what the team decided: being checked, verified, or rejected with the reason. */
+  const checked = (list) => {
+    const bad = list.find((d) => d.status === "rejected");
+    if (bad) return ` <small style="color:var(--bad)">Rejected${bad.rejectionReason ? ": " + esc(bad.rejectionReason) : ""}. Use "Edit my details" to upload it again.</small>`;
+    if (!list.length) return "";
+    return list.every((d) => d.status === "verified") ? ' <small style="color:var(--soft)">Verified</small>' : ' <small style="color:var(--soft)">Being checked</small>';
+  };
+  const lines = [["Your photo", r.profilePhoto ? [{}] : [], true], ["FSSAI certificate", have("fssai_license")], ["Aadhaar card", have("aadhaar")], ["PAN card", have("pan")], ["Cancelled cheque", have("bank_proof")], ["Bank statement", have("bank_statement")], ["Address proof", have("address_proof")], ["Kitchen and food photos", have("kitchen_photo")]];
+  $("#stDocs").innerHTML = lines.map(([t, list, plain]) => `<li><span class="dot ${list.length ? "y" : ""}">${list.length ? "✓" : ""}</span>${t}${list.length > 1 ? ` (${list.length})` : ""}${plain ? "" : checked(list)}</li>`).join("");
 
   /* Fee still due, or the receipt once it is paid. */
   const f = fee();
@@ -424,13 +435,13 @@ function renderStatus(justSent, justPaid) {
   $("#stApp").innerHTML =
     group("About you", rows([["Full name", r.fullName], ["Mobile", "+91 " + state.phone], ["WhatsApp", r.whatsappNumber ? "+91 " + r.whatsappNumber : ""], ["Email", r.email]])) +
     group("Your kitchen", rows([["Kitchen name", r.kitchenName], ["Address", [r.fullAddress || p.addressLine, r.areaLocality, r.city, r.pincode].filter((x, i, all) => x && (i === 0 || !String(all[0] || "").includes(x))).join(", ")]])) +
-    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["ID proof", r.idProofType], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
+    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
     group("What you cook", rows([["Food type", r.foodType], ["Cuisines", list(r.cuisines)], ["Categories", list(r.foodCategories)], ["Dishes you cook best", r.specialDishes], ["Daily capacity", r.dailyCapacity]]));
   $("#stEdit").hidden = !["rejected", "under_verification"].includes(st); $("#stEdit").textContent = st === "rejected" ? "Edit and resubmit" : "Edit my details";
 }
 $("#stRefresh").onclick = async (e) => { e.target.disabled = true; try { state.server = await api("/chefs/me/registration"); renderStatus(); } catch (err) { toast(err.message); } finally { e.target.disabled = false; } };
 $("#stPrint").onclick = () => window.print();
-$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.key === "idProof" ? "A government photo ID such as Aadhaar." : d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
+$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
 $("#stEdit").onclick = () => { prefillFromServer(); startWizard(); };
 
 /* ================= Wiring ================= */
