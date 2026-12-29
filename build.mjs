@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { writeFileSync, existsSync, readFileSync, rmSync, cpSync } from 'node:fs';
+import { writeFileSync, existsSync, readFileSync, rmSync, cpSync, mkdirSync } from 'node:fs';
 import { business as b, categories, dishes, courses, featured, desserts, chefs, faqs } from './content.mjs';
 import { credits } from './photo-credits.mjs';
 import { policies } from './policies.mjs';
@@ -202,6 +202,9 @@ ${motionButton('motionlink')}
     .replace(/(srcset="|, )assets\//g, '$1/assets/'));
 }
 
+// The address of the chef registration portal, which is made near the end of this file.
+const portalAddress = '/join/register';
+
 const chefSteps = [
   ['Join', 'Register as a home chef.'],
   ['List your menu', 'Add your dishes and set your timings.'],
@@ -306,15 +309,17 @@ ${pagehead('Real cooks, real <em>home</em> kitchens', 'Our home chefs cook fresh
 <section class="band"><div class="wrap"><h2 data-split>How our chefs <em>cook</em></h2><ul class="promises"><li><h3>In real homes</h3><p>Verified home chefs cook in their own clean kitchens.</p></li><li><h3>For any size of order</h3><p>From one family’s meal to a bulk order, every dish is cooked fresh.</p></li><li><h3>Without reheating</h3><p>Your food is cooked fresh, not warmed up again.</p></li></ul></div></section>`, closing, { crumb: 'Our chefs' });
 
 page('join.html', 'Become a home chef in Bangalore | Mani Ruchi',
-  'Cook from your own kitchen in Bangalore and earn with every order. Contact Mani Ruchi to become a home chef.', `
+  'Cook from your own kitchen in Bangalore and earn with every order. Apply online to become a Mani Ruchi home chef.', `
 ${pagehead('Cook at home. <em>Earn</em> from every order.', 'Choose your own dishes and timings. You do the cooking, and we take care of delivery.', 'masala-dosa')}
 <section class="band"><div class="wrap split top"><div><h2>How it works</h2>${steps(chefSteps)}
 <h2 class="gap">Who can apply?</h2><ul class="ticks"><li>Homemakers</li><li>Passionate cooks</li><li>Retired people</li><li>Anyone who loves cooking</li></ul>
 <p>Ask the team about kitchen checks, food-safety registration, earnings and payments before you start.</p>
 <p class="after">New to selling food? Our <a href="home-chef-guide.html">home chef guide</a> explains FSSAI registration, kitchen hygiene and pricing.</p></div>
-<div class="slip"><h2>Contact us to join</h2>
-<p>Call us or message us on Instagram. Tell us your name, your area and the dishes you cook best.</p>
-<a class="btn" href="tel:+${esc(b.phoneIntl)}">Call ${esc(b.phone)}</a><a class="btn outline" href="${instagramUrl}">Message us on Instagram</a>
+<div class="slip"><h2>Apply online</h2>
+<p>Sign in with your mobile number, fill in your kitchen details, upload your documents and pay the one-time registration fee. Our team then reviews your application. You can come back at any time to see its status.</p>
+<a class="btn" href="${portalAddress}">Start your application</a>
+<p>Need help first? Call us or message us on Instagram.</p>
+<a class="btn outline" href="tel:+${esc(b.phoneIntl)}">Call ${esc(b.phone)}</a><a class="btn outline" href="${instagramUrl}">Message us on Instagram</a>
 <p class="hint">Our <a href="privacy.html">Privacy policy</a> explains how we use your details.</p></div></div></section>
 <section class="band"><div class="wrap split top"><h2>Questions from <em>home chefs</em></h2>${faqList(faqs.filter(f => f.group === 'chefs'), 'join.html')}</div></section>`, '', { crumb: 'Become a chef' });
 
@@ -426,6 +431,39 @@ ${contactBlock}</div></section>`);
 page('404.html', 'Page not found | Mani Ruchi', 'This page could not be found.', `
 ${pagehead('We could not <em>find</em> that page', 'The link may be old or typed incorrectly.', 'samosa')}
 <section class="band"><div class="wrap actions"><a class="btn" href="menu.html">See the menu</a><a class="btn outline" href="index.html">Go to the home page</a></div></section>`);
+
+// The chef registration portal. portal/ holds a copy of the page from the Verification_Portal repository, which keeps its
+// styles and code inside the page and loads Google Fonts. vercel.json allows neither, so each build moves the styles and
+// code into files and uses the fonts hosted here. Search engines are asked not to list it: the page to find is /join.
+{
+  const from = new URL('./portal/', import.meta.url);
+  const source = readFileSync(new URL('chef-registration.html', from), 'utf8');
+  const only = tag => {
+    const found = [...source.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))];
+    if (found.length !== 1) throw new Error(`portal/chef-registration.html must have exactly one <${tag}> block without attributes, but it has ${found.length}`);
+    return found[0];
+  };
+  const [styleBlock, css] = only('style'), [scriptBlock, js] = only('script');
+  const fonts = readFileSync(new URL('assets/style.css', out), 'utf8').match(/^@font-face .*$/gm).join('\n').replaceAll('url("fonts/', 'url("../fonts/');
+  const html = source
+    .replace(/^<link rel="preconnect" href="https:\/\/fonts\.[^>]*>\r?\n/gm, '')
+    .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/, () => '<link rel="stylesheet" href="/assets/portal/portal.css">')
+    .replace(/^<style>[\s\S]*?<\/style>\r?\n/m, '')
+    .replace(scriptBlock, () => '<script src="/assets/portal/portal.js"></script>')
+    .replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
+    .replaceAll('portal-assets/', '/assets/portal/');
+  const left = ['<style', 'fonts.googleapis.com', 'fonts.gstatic.com', 'portal-assets/'].filter(t => html.includes(t));
+  if (left.length || /<script(?! src="\/assets\/portal\/portal\.js"><\/script>)/.test(html) || !html.includes('/assets/portal/portal.css') || !html.includes('name="robots"'))
+    throw new Error(`The chef registration portal could not be prepared for this site (${left.join(', ') || 'styles, code or the search engine note are not as expected'}). See "Chef registration portal" in README.md.`);
+  if (!js.includes('https://api.maniruchi.com/api')) throw new Error('The chef registration portal does not use https://api.maniruchi.com/api. Copy the latest page from the Verification_Portal repository.');
+  const assets = new URL('assets/portal/', out);
+  rmSync(assets, { recursive: true, force: true });
+  cpSync(new URL('assets/', from), assets, { recursive: true });
+  writeFileSync(new URL('portal.css', assets), `/* Made by build.mjs from portal/chef-registration.html. Do not edit. */\n${fonts}\n${css.trim()}\n`);
+  writeFileSync(new URL('portal.js', assets), `/* Made by build.mjs from portal/chef-registration.html. Do not edit. */\n${js.trim()}\n`);
+  mkdirSync(new URL(`.${portalAddress}/../`, out), { recursive: true });
+  writeFileSync(new URL(`.${portalAddress}.html`, out), html);
+}
 
 // Search engines must be able to open preview pages to see that they should not be listed.
 const sitemap = !b.preview && origin;

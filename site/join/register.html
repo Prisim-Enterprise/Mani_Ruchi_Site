@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0908">
+<title>Become a home chef | Mani Ruchi</title>
+<link rel="icon" href="/assets/portal/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/portal/portal.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="https://www.maniruchi.com/"><img src="/assets/portal/logo-small.webp" alt="ಮನಿ ರುಚಿ Mani Ruchi"><span>Chef partner portal</span></a>
+  <div class="who" id="who" hidden><span id="whoPhone"></span><button class="textbtn" id="logout" type="button">Sign out</button></div>
+  <a class="textbtn" id="callLink" href="tel:+919663625199">Call 9663625199</a>
+</div></header>
+
+<!-- ================= Gate: hero and sign in ================= -->
+<main id="gate">
+  <section class="hero">
+    <img class="plate" src="/assets/portal/masala-dosa.webp" alt="" width="800" height="800">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Become a home chef</p>
+        <h1>Cook at home. <em>Earn</em> from every order.</h1>
+        <p class="lede">Choose your own dishes and timings. You do the cooking, and we take care of delivery. Register here and upload your documents in one sitting.</p>
+        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>7 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
+      </div>
+      <div class="slip" id="signin">
+        <form id="phoneForm" novalidate>
+          <h2>Start your application</h2>
+          <p>Enter your mobile number. We will send a 6-digit code to confirm it is yours.</p>
+          <div class="field" style="margin-top:1.25rem"><label for="loginMobile">Mobile number</label>
+            <div class="prefix"><span>+91</span><input id="loginMobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
+            <div class="err" id="phoneErr"></div></div>
+          <button class="btn wide" style="margin-top:1.25rem" id="sendOtp">Send code</button>
+          <p class="hint">Already applied? Sign in with the same number to see your status.</p>
+        </form>
+        <form id="otpForm" novalidate hidden>
+          <h2>Enter the code</h2>
+          <p>Sent to +91 <b id="otpPhone"></b>. <button class="textbtn" type="button" id="changePhone">Change number</button></p>
+          <div class="field" style="margin-top:1.25rem"><label for="otp0">6-digit code</label>
+            <div class="otp-row" id="otpRow"></div><div class="err" id="otpErr"></div></div>
+          <button class="btn wide" style="margin-top:1.25rem" id="verifyOtp">Verify and continue</button>
+          <p class="hint"><button class="textbtn" type="button" id="resendOtp">Send the code again</button> <span id="resendWait"></span></p>
+          <p class="devnote" id="devNote" hidden>Local testing: the code is 000000.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="band"><div class="wrap">
+    <h2>Keep these <em>ready</em></h2>
+    <p class="lede">You will also need your 14-digit FSSAI number, bank account number and IFSC code. Your progress is saved on this device, so you can stop and come back.</p>
+    <div class="ready" id="ready"></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <h2>How it <em>works</em></h2>
+    <ol class="how">
+      <li><h3>Join</h3><p>Register as a home chef and upload your documents.</p></li>
+      <li><h3>List your menu</h3><p>Add your dishes and set your timings.</p></li>
+      <li><h3>Cook</h3><p>Cook fresh in your own kitchen.</p></li>
+      <li><h3>Earn</h3><p>We deliver, and you earn with every order.</p></li>
+    </ol>
+  </div></section>
+</main>
+
+<!-- ================= Wizard ================= -->
+<main id="wizard" class="wizard" hidden><div class="wrap">
+  <aside class="rail">
+    <p class="eyebrow" id="eyebrow">Step 01 of 06</p>
+    <div class="progress"><i id="bar"></i></div>
+    <ol id="steps"></ol>
+  </aside>
+
+  <form id="form" novalidate>
+    <section class="panel" data-step="0">
+      <h2>Tell us about <em>you</em></h2>
+      <p class="sub">These details are used to verify your identity and to contact you about your application.</p>
+      <div class="card"><div class="grid">
+        <div class="field full"><label for="fullName">Full name<span class="req">*</span></label>
+          <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your ID proof" data-rule="required"><div class="err">Enter your full name.</div></div>
+        <div class="field"><label for="mobileNumber">Mobile number</label>
+          <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" readonly></div><div class="help">Confirmed by code.</div></div>
+        <div class="field"><label for="whatsappNumber">WhatsApp number<span class="req">*</span></label>
+          <div class="prefix"><span>+91</span><input id="whatsappNumber" name="whatsappNumber" inputmode="numeric" maxlength="10" placeholder="10-digit number" data-rule="mobile"></div>
+          <div class="err">Enter a valid 10-digit WhatsApp number.</div>
+          <label class="check"><input type="checkbox" id="sameWa"> Same as mobile number</label></div>
+        <div class="field full"><label for="email">Email<span class="opt">(optional)</span></label>
+          <input id="email" name="email" type="email" maxlength="160" autocomplete="email" placeholder="you@example.com" data-rule="email"><div class="err">Enter a valid email address.</div></div>
+      </div></div>
+    </section>
+
+    <section class="panel" data-step="1">
+      <h2>Your <em>kitchen</em></h2>
+      <p class="sub">Customers will see your kitchen name. The address is used to work out delivery distance.</p>
+      <div class="card"><div class="grid">
+        <div class="field"><label for="kitchenName">Kitchen name<span class="req">*</span></label>
+          <input id="kitchenName" name="kitchenName" maxlength="120" placeholder="e.g. Amma's Kitchen" data-rule="required"><div class="err">Enter your kitchen name.</div></div>
+        <div class="field"><label for="businessName">Business name<span class="opt">(optional)</span></label>
+          <input id="businessName" name="businessName" maxlength="120" placeholder="If different from kitchen name"></div>
+        <div class="field full"><label for="addressLine">Address<span class="req">*</span></label>
+          <input id="addressLine" name="addressLine" maxlength="300" autocomplete="street-address" placeholder="House number, street, landmark" data-rule="required"><div class="err">Enter your kitchen address.</div></div>
+        <div class="field"><label for="areaLocality">Area / locality<span class="req">*</span></label>
+          <input id="areaLocality" name="areaLocality" maxlength="120" placeholder="e.g. Jayanagar" data-rule="required"><div class="err">Enter your area.</div></div>
+        <div class="field"><label for="city">City<span class="req">*</span></label>
+          <input id="city" name="city" maxlength="120" value="Bengaluru" data-rule="required"><div class="err">Enter your city.</div></div>
+        <div class="field"><label for="pincode">Pincode<span class="req">*</span></label>
+          <input id="pincode" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" data-rule="pincode"><div class="err">Enter a 6-digit pincode.</div></div>
+        <div class="field"><label>Kitchen location<span class="opt">(optional)</span></label>
+          <button type="button" class="btn outline small" id="locate">Use my current location</button>
+          <div class="help" id="locText">Stand in your kitchen when you tap this.</div>
+          <input type="hidden" name="latitude" id="latitude"><input type="hidden" name="longitude" id="longitude"></div>
+      </div></div>
+    </section>
+
+    <section class="panel" data-step="2">
+      <h2>Licence and <em>bank</em> details</h2>
+      <p class="sub">Anyone who makes food to sell must register with FSSAI or hold a licence. Your bank details are used only to pay your earnings.</p>
+      <div class="card">
+        <h3>Food licence and identity</h3><p class="card-sub">You will upload copies of these in the documents step.</p>
+        <div class="grid">
+          <div class="field"><label for="fssaiNumber">FSSAI number<span class="req">*</span></label>
+            <input id="fssaiNumber" name="fssaiNumber" inputmode="numeric" maxlength="14" placeholder="14 digits" data-rule="fssai"><div class="err">The FSSAI number must be 14 digits.</div></div>
+          <div class="field"><label for="idProofType">ID proof type<span class="req">*</span></label>
+            <select id="idProofType" name="idProofType" data-rule="required"><option value="">Select</option><option>Aadhaar Card</option><option>PAN Card</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option></select>
+            <div class="err">Choose the ID you will upload.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Bank account for payouts</h3><p class="card-sub">The account must be in your name or your business name.</p>
+        <div class="grid">
+          <div class="field full"><label for="accountHolderName">Account holder name<span class="req">*</span></label>
+            <input id="accountHolderName" name="accountHolderName" maxlength="120" data-rule="required"><div class="err">Enter the account holder name.</div></div>
+          <div class="field"><label for="accountNumber">Account number<span class="req">*</span></label>
+            <input id="accountNumber" name="accountNumber" inputmode="numeric" maxlength="18" autocomplete="off" data-rule="account"><div class="err">Enter a 9 to 18 digit account number.</div></div>
+          <div class="field"><label for="accountNumber2">Confirm account number<span class="req">*</span></label>
+            <input id="accountNumber2" name="accountNumber2" inputmode="numeric" maxlength="18" autocomplete="off" data-rule="match:accountNumber"><div class="err">The account numbers do not match.</div></div>
+          <div class="field"><label for="ifscCode">IFSC code<span class="req">*</span></label>
+            <input id="ifscCode" name="ifscCode" maxlength="11" placeholder="e.g. SBIN0001234" style="text-transform:uppercase" data-rule="ifsc"><div class="err">Enter a valid 11-character IFSC code.</div></div>
+          <div class="field"><label for="bankName">Bank name<span class="req">*</span></label>
+            <input id="bankName" name="bankName" maxlength="120" data-rule="required"><div class="err">Enter your bank name.</div></div>
+          <div class="field full"><label for="upiId">UPI ID<span class="opt">(optional)</span></label>
+            <input id="upiId" name="upiId" maxlength="120" placeholder="name@bank" data-rule="upi"><div class="err">Enter a valid UPI ID, like name@bank.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-step="3">
+      <h2>What you <em>cook</em></h2>
+      <p class="sub">This helps us show your kitchen to the right customers.</p>
+      <div class="card"><div class="group" id="g-foodType"><span class="group-label">Food type<span class="req">*</span></span>
+        <div class="seg">
+          <label class="veg"><input type="radio" name="foodType" value="Veg"><span><i></i>Vegetarian</span></label>
+          <label class="non"><input type="radio" name="foodType" value="Non-Veg"><span><i></i>Non-vegetarian</span></label>
+          <label class="both"><input type="radio" name="foodType" value="Both"><span><i></i>Both</span></label>
+        </div><div class="err">Choose a food type.</div></div></div>
+      <div class="card">
+        <div class="group" id="g-cuisines"><span class="group-label">Cuisines<span class="req">*</span><span class="opt">choose up to 3</span></span>
+          <div class="chips" data-chips="cuisines" data-max="3"></div><div class="err">Choose at least one cuisine.</div></div>
+        <div class="group" id="g-foodCategories" style="margin-top:1.5rem"><span class="group-label">Food categories<span class="req">*</span></span>
+          <div class="chips" data-chips="foodCategories" data-max="15"></div><div class="err">Choose at least one category.</div></div>
+      </div>
+      <div class="card"><div class="grid">
+        <div class="field full"><label for="specialDishes">Dishes you cook best<span class="opt">(optional)</span></label>
+          <input id="specialDishes" name="specialDishes" maxlength="500" placeholder="e.g. Bisi bele bath, ragi mudde, obbattu"></div>
+        <div class="field"><label for="dailyCapacity">Meals you can cook per day<span class="req">*</span></label>
+          <select id="dailyCapacity" name="dailyCapacity" data-rule="required"><option value="">Select</option><option>Up to 10</option><option>10 to 25</option><option>25 to 50</option><option>50 to 100</option><option>More than 100</option></select>
+          <div class="err">Choose your daily capacity.</div></div>
+        <div class="field full"><label for="bio">About your kitchen<span class="opt">(optional)</span></label>
+          <textarea id="bio" name="bio" maxlength="1000" placeholder="A few lines customers will read on your profile"></textarea><div class="help"><span id="bioCount">0</span> / 1000</div></div>
+      </div></div>
+    </section>
+
+    <section class="panel" data-step="4">
+      <h2>Upload your <em>documents</em></h2>
+      <p class="sub">Drag a file onto a box, or tap to choose one. On a phone you can take a photo directly.</p>
+      <div class="note"><div>Accepted files: JPG, PNG, WEBP or PDF, up to 5 MB each. Make sure all four corners are visible and the text is readable.</div></div>
+      <div class="doc-grid" id="docs"></div>
+      <div class="fee" style="margin-top:1.25rem"><div><small class="mono">One-time registration fee</small><b>₹588.82</b><small>₹499 + 18% GST (₹89.82), paid online with Razorpay in the next step. You will see your full application and receipt after you pay.</small></div></div>
+      <div class="card"><label class="check" id="termsWrap" style="margin:0;color:var(--cream)"><input type="checkbox" id="agreedToTerms" name="agreedToTerms">
+        <span>I confirm that the details and documents I have given are true, and I agree to the Mani Ruchi <a href="https://www.maniruchi.com/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="https://www.maniruchi.com/privacy" target="_blank" rel="noopener">Privacy policy</a>.</span></label></div>
+    </section>
+  </form>
+</div></main>
+
+<div class="dock" id="dock" hidden><i class="dockbar" id="dockBar"></i><div class="wrap">
+  <button type="button" class="btn outline" id="back">Back</button>
+  <span class="count" id="count"></span>
+  <button type="button" class="btn" id="next">Continue</button>
+</div></div>
+
+<!-- ================= Payment ================= -->
+<main id="pay" class="status" hidden><div class="wrap">
+  <span class="pillstat wait">Step 06 of 07 · Payment</span>
+  <h1>Pay the <em>registration fee</em></h1>
+  <p class="lede">Your details and documents are saved. Pay the one-time registration fee. After payment you will see your full application and your receipt.</p>
+  <div class="card"><div class="review-head"><h3 id="payKitchen"></h3><span class="mono" style="color:var(--soft)">One-time fee</span></div>
+    <dl class="rows bill"><dt>Registration fee</dt><dd id="payBase"></dd><dt>GST (<span id="payGstPct">18</span>%)</dt><dd id="payGst"></dd><dt class="tot">Total to pay</dt><dd class="tot" id="payTotal"></dd></dl>
+    <div class="methods"><span>UPI</span><span>Cards</span><span>Net banking</span><span>Wallets</span></div></div>
+  <div class="reason" id="payErr" role="alert" hidden></div>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <button class="btn" id="payNow" type="button">Pay now</button>
+    <button class="btn outline" id="payLater" type="button">View my application</button>
+  </div>
+  <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Payment is handled by Razorpay. You can pay by UPI, card, net banking or wallet. Mani Ruchi never sees or stores your card details.</span></p>
+</div></main>
+
+<!-- ================= Status ================= -->
+<main id="status" class="status" hidden><div class="wrap">
+  <svg class="okmark" id="stMark" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M16 27l7 7 13-15"/></svg>
+  <span class="pillstat" id="stPill"></span>
+  <h1 id="stTitle"></h1>
+  <p class="lede" id="stLede"></p>
+  <div class="reason" id="stReason" hidden></div>
+  <div class="card"><div class="review-head"><h3 id="stKitchen"></h3><span class="mono" id="stDate" style="color:var(--soft)"></span></div>
+    <ol class="timeline" id="stTimeline"></ol></div>
+  <div class="card receipt" id="stTxn" hidden><div class="review-head"><h3>Payment receipt</h3><span class="pillstat ok">Paid</span></div><dl class="rows" id="stTxnRows"></dl></div>
+  <div class="card"><div class="review-head"><h3>Documents received</h3></div><ul class="checklist" id="stDocs"></ul></div>
+  <div class="fee" id="stFeeBox"><div><small class="mono">Registration fee</small><b id="stFee">₹588.82</b><small>Not paid yet. Pay online to complete your application.</small></div><button class="btn" id="stPay" type="button">Pay now</button></div>
+  <div class="card"><div class="review-head"><h3>Review your application</h3><span class="mono" style="color:var(--soft)">Step 07 of 07</span></div><div id="stApp"></div></div>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <button class="btn" id="stEdit" type="button" hidden>Edit and resubmit</button>
+    <button class="btn outline" id="stRefresh" type="button">Check status again</button>
+    <button class="btn outline" id="stPrint" type="button" hidden>Print receipt</button>
+  </div>
+</div></main>
+
+<footer class="foot"><div class="wrap"><span>ಮನಿ ರುಚಿ Mani Ruchi · Homemade food. Made with love.</span><span>Help: <a href="tel:+919663625199">9663625199</a> · <a href="https://www.instagram.com/mani__ruchi/" target="_blank" rel="noopener">@mani__ruchi</a></span></div></footer>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script src="/assets/portal/portal.js"></script>
+</body>
+</html>
