@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0908">
+<title>Become a home chef | Mani Ruchi</title>
+<link rel="icon" href="portal-assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&family=DM+Mono&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap">
+<style>
+  /* Look taken from maniruchi.com: near-black table, cream type, turmeric highlights, soft serif headings. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0908; --bg2: #14100d; --bg3: #1c1612; --cream: #f7ecda; --soft: #b9ab98; --accent: #f2a93b;
+    --line: #f7ecda24; --line2: #f7ecda40; --bad: #ff8a73; --good: #9ccf8a;
+    --serif: "Fraunces", "Noto Serif Kannada", Georgia, serif;
+    --text: "Anek Latin", system-ui, "Segoe UI", sans-serif;
+    --mono: "DM Mono", ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --r: .875rem; --r-in: .625rem; --lift: 0 1px 0 #f7ecda0d inset, 0 24px 48px -32px #000;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: radial-gradient(60rem 40rem at 100% -10%, #f2a93b17, transparent 60%), radial-gradient(50rem 40rem at -10% 110%, #f2a93b0f, transparent 60%), var(--bg) fixed; color: var(--cream); font: 1.0625rem/1.55 var(--text); overflow-x: clip; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 350; line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
+  h1 em, h2 em { color: var(--accent); font-weight: 300; }
+  a { color: var(--accent); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3rem); }
+  .eyebrow { display: flex; align-items: center; gap: .875rem; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .eyebrow::before { content: ""; width: 2.5rem; height: 1px; background: var(--accent); }
+  .mono { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+
+  /* ---------- Header ---------- */
+  header.top { position: sticky; top: 0; z-index: 20; background: #0b0908e6; backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 5.5rem; gap: 1rem; }
+  .logo { display: flex; align-items: center; gap: 1.1rem; text-decoration: none; color: var(--cream); }
+  .logo img { height: 4rem; width: auto; display: block; }
+  .logo span { font-family: var(--mono); font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); border-left: 1px solid var(--line2); padding: .35rem 0 .35rem 1.1rem; }
+  .who { display: flex; align-items: center; gap: .875rem; font-size: .95rem; color: var(--soft); }
+  .textbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: .95rem; }
+  .textbtn.bad { color: var(--bad); }
+
+  /* ---------- Buttons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.1rem; padding: .7rem 1.75rem; border: 1px solid var(--accent); border-radius: 4rem; background: var(--accent); color: #1a0f04; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+  .btn:hover:not(:disabled) { background: var(--cream); border-color: var(--cream); }
+  .btn.outline { background: transparent; border-color: #f7ecda66; color: var(--cream); }
+  .btn.outline:hover:not(:disabled) { background: var(--cream); color: var(--bg); }
+  .btn.wide { width: 100%; }
+  .btn.small { min-height: 2.5rem; padding: .4rem 1.1rem; font-size: .95rem; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- Gate (hero + sign in) ---------- */
+  .hero { position: relative; overflow: hidden; }
+  .hero .wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+  .hero h1 { font-size: clamp(2.6rem, 6.2vw, 5.6rem); margin-top: 1.5rem; }
+  .hero .lede { margin-top: 1.5rem; max-width: 30rem; font-size: 1.1875rem; color: var(--soft); }
+  .plate { position: absolute; z-index: 1; left: 30%; top: 50%; width: min(46rem, 78vw); translate: -50% -42%; opacity: .2; pointer-events: none; animation: spin 90s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .slip { padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid #f2a93b80; border-radius: var(--r); background: var(--bg2); }
+  .slip h2 { font-size: clamp(1.75rem, 2.6vw, 2.4rem); margin-bottom: .75rem; }
+  .slip > p { color: var(--soft); }
+  .hint { margin-top: 1rem; font-size: .95rem; line-height: 1.4; color: var(--soft); }
+  .devnote { margin-top: 1rem; padding: .6rem .8rem; border: 1px dashed var(--line2); border-radius: var(--r); font-family: var(--mono); font-size: .75rem; color: var(--soft); }
+  .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+  .otp-row input { text-align: center; font: 350 1.6rem/1 var(--serif); padding: .7rem 0; }
+
+  .band { padding-block: clamp(2.5rem, 6vw, 5rem); border-top: 1px solid var(--line); }
+  .how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; counter-reset: s; list-style: none; padding: 0; margin-top: 2.5rem; }
+  .how li { counter-increment: s; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .how li::before { content: counter(s, decimal-leading-zero); font: italic 300 3rem/1 var(--serif); color: var(--accent); }
+  .how h3 { margin-top: 1.5rem; font-size: 1.5rem; }
+  .how p { margin-top: .5rem; color: var(--soft); }
+  .band h2 { font-size: clamp(2rem, 4vw, 3.4rem); }
+
+  /* ---------- Wizard ---------- */
+  .wizard .wrap { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); padding-block: clamp(1.75rem, 4vw, 3.5rem) 8rem; }
+  .rail { position: sticky; top: 7rem; align-self: start; }
+  .progress { height: 2px; background: var(--line); margin-top: 1.25rem; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s var(--ease); }
+
+  .panel { display: none; }
+  .panel.on { display: block; animation: rise .45s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; translate: 0 12px; } }
+  @media (prefers-reduced-motion: reduce) { .panel.on, .plate { animation: none; } .progress i { transition: none; } html { scroll-behavior: auto; } }
+  .panel > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); margin-top: 1.25rem; }
+  .panel > .sub { color: var(--soft); margin: 1rem 0 2rem; max-width: 36rem; }
+
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(1.1rem, 2.4vw, 1.75rem); margin-bottom: 1.25rem; }
+  .card h3 { font-size: 1.45rem; margin-bottom: .35rem; }
+  .card .card-sub { color: var(--soft); font-size: .98rem; margin-bottom: 1.25rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; }
+  .full { grid-column: 1 / -1; }
+
+  .field label, .group-label { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-bottom: .5rem; }
+  .req { color: var(--accent); margin-left: .2rem; }
+  .opt { text-transform: none; letter-spacing: 0; font-family: var(--text); font-size: .85rem; margin-left: .35rem; }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea {
+    width: 100%; min-height: 3.1rem; padding: .8rem .95rem; border: 1px solid var(--line2); border-radius: var(--r-in); background: #0e0b09; color: var(--cream); outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  select option { background: var(--bg2); }
+  textarea { min-height: 6rem; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: #b9ab9880; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px #f2a93b33; }
+  input[readonly] { opacity: .7; }
+  .bad input, .bad select, .bad textarea { border-color: var(--bad) !important; }
+  .help { font-size: .9rem; color: var(--soft); margin-top: .4rem; }
+  .err { font-size: .9rem; color: var(--bad); margin-top: .4rem; display: none; }
+  .bad > .err, .bad .err { display: block; }
+  .prefix { display: flex; }
+  .prefix span { display: grid; place-items: center; padding: 0 .85rem; border: 1px solid var(--line2); border-right: 0; border-radius: var(--r-in) 0 0 var(--r-in); background: var(--bg3); color: var(--accent); font-weight: 600; }
+  .prefix input { border-radius: 0 var(--r-in) var(--r-in) 0 !important; }
+  .check { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; color: var(--soft); font-size: .95rem; margin-top: .6rem; }
+  input[type=checkbox] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); flex: none; margin-top: .2rem; }
+
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .seg label { position: relative; cursor: pointer; margin: 0; }
+  .seg input { position: absolute; opacity: 0; inset: 0; }
+  .seg span { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.1rem; padding: .6rem; border: 1px solid var(--line2); border-radius: 4rem; font-weight: 500; transition: all .2s; }
+  .seg i { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
+  .seg .veg i { background: #7dbb6c; } .seg .non i { background: #d8644a; } .seg .both i { background: linear-gradient(90deg, #7dbb6c 50%, #d8644a 50%); }
+  .seg input:checked + span { border-color: var(--accent); background: #f2a93b1f; color: var(--cream); }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip { cursor: pointer; border: 1px solid var(--line2); background: transparent; border-radius: 4rem; padding: .45rem 1rem; font-size: .98rem; transition: all .2s; }
+  .chip:hover { border-color: var(--cream); }
+  .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #1a0f04; font-weight: 600; }
+
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: #0b0908f2; backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+  .dock .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .8rem; }
+  .dock .count { color: var(--soft); font-size: .95rem; text-align: center; }
+
+  /* ---------- Documents ---------- */
+  .note { display: flex; gap: .75rem; border-left: 2px solid var(--accent); background: var(--bg2); padding: .9rem 1rem; color: var(--soft); margin-bottom: 1.25rem; font-size: .98rem; }
+  .doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+  .doc { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg2); padding: 1.15rem; display: flex; flex-direction: column; gap: .9rem; }
+  .doc.wide { grid-column: 1 / -1; }
+  .doc.bad { border-color: var(--bad); }
+  .doc-head { display: flex; gap: .85rem; align-items: flex-start; }
+  .doc-icon { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid #f2a93b80; color: var(--accent); display: grid; place-items: center; flex: none; }
+  .doc-icon svg { width: 1.25rem; height: 1.25rem; }
+  .doc-title { font: 350 1.3rem/1.15 var(--serif); letter-spacing: -.01em; }
+  .doc-desc { font-size: .92rem; color: var(--soft); margin-top: .2rem; }
+  .tag { margin-left: auto; font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; padding: .25rem .6rem; border-radius: 4rem; border: 1px solid var(--line2); color: var(--soft); flex: none; white-space: nowrap; }
+  .tag.must { border-color: #f2a93b80; color: var(--accent); }
+  .tag.ok { border-color: #9ccf8a80; color: var(--good); }
+  .drop { border: 1px dashed var(--line2); border-radius: var(--r); padding: 1.5rem 1rem; text-align: center; cursor: pointer; background: var(--bg); transition: border-color .2s, background .2s; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: #f2a93b12; }
+  .drop svg { width: 1.6rem; height: 1.6rem; color: var(--accent); }
+  .drop strong { display: block; font-weight: 500; margin-top: .4rem; }
+  .drop u { color: var(--accent); text-underline-offset: 3px; }
+  .drop small { color: var(--soft); font-size: .88rem; }
+  .file { display: flex; align-items: center; gap: .85rem; border: 1px solid var(--line2); background: var(--bg); border-radius: var(--r); padding: .6rem; }
+  .thumb { width: 3.5rem; height: 3.5rem; border-radius: .5rem; object-fit: cover; background: var(--bg3); flex: none; display: grid; place-items: center; font-family: var(--mono); font-size: .7rem; color: var(--accent); }
+  .file-meta { min-width: 0; flex: 1; }
+  .file-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-size: .88rem; color: var(--soft); }
+  .file-actions { display: flex; flex-direction: column; gap: .2rem; align-items: flex-end; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .6rem; }
+  .shot { position: relative; aspect-ratio: 1; border-radius: .5rem; overflow: hidden; border: 1px solid var(--line2); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot button { position: absolute; top: .3rem; right: .3rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 0; background: #0b0908cc; color: var(--cream); cursor: pointer; line-height: 1; }
+  .add-shot { aspect-ratio: 1; border: 1px dashed var(--line2); border-radius: .5rem; background: var(--bg); cursor: pointer; display: grid; place-items: center; color: var(--accent); font-size: .9rem; text-align: center; padding: .4rem; }
+  .add-shot:hover, .add-shot.over { border-color: var(--accent); background: #f2a93b12; }
+  .kept { font-size: .92rem; color: var(--good); }
+
+  /* ---------- Review and status ---------- */
+  .review-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; gap: 1rem; }
+  dl.rows { display: grid; grid-template-columns: 12rem 1fr; gap: .55rem 1rem; }
+  dl.rows dt { color: var(--soft); }
+  dl.rows dd { word-break: break-word; }
+  .checklist { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem 1.25rem; }
+  .checklist li { display: flex; align-items: center; gap: .6rem; }
+  .dot { width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; flex: none; border: 1px solid var(--line2); color: var(--bg); }
+  .dot.y { background: var(--good); border-color: var(--good); } .dot.x { background: var(--bad); border-color: var(--bad); }
+  .fee { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid #f2a93b80; border-radius: var(--r); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; background: linear-gradient(120deg, #f2a93b1f, transparent 70%); }
+  .fee b { font: 350 2.4rem/1 var(--serif); color: var(--accent); display: block; margin: .3rem 0; }
+  .fee small { color: var(--soft); }
+  .bad-text { color: var(--bad); }
+  dl.bill { grid-template-columns: 1fr auto; } dl.bill dd { text-align: right; font-variant-numeric: tabular-nums; }
+  dl.bill .tot { border-top: 1px solid var(--line); padding-top: .8rem; margin-top: .3rem; color: var(--cream); font-size: 1.15rem; }
+  dl.bill dd.tot { font: 350 1.9rem/1 var(--serif); color: var(--accent); }
+  .secure { color: var(--soft); font-size: .92rem; margin-top: 1.25rem; }
+  .txn-id { font-family: var(--mono); letter-spacing: .04em; }
+
+  .status .wrap { max-width: 46rem; padding-block: clamp(2.5rem, 6vw, 5rem) 5rem; }
+  .status h1 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); margin: 1.5rem 0 1rem; }
+  .status .lede { color: var(--soft); font-size: 1.15rem; margin-bottom: 2rem; }
+  .pillstat { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: .35rem .8rem; border-radius: 4rem; border: 1px solid var(--line2); }
+  .pillstat::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+  .pillstat.wait { color: var(--accent); border-color: #f2a93b80; } .pillstat.ok { color: var(--good); border-color: #9ccf8a80; } .pillstat.no { color: var(--bad); border-color: #ff8a7380; }
+  .reason { border-left: 2px solid var(--bad); padding: .9rem 1rem; background: var(--bg2); margin-bottom: 1.25rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 5.5rem; translate: -50% 0; z-index: 40; max-width: min(34rem, 92vw); background: var(--bg3); border: 1px solid var(--bad); color: var(--cream); padding: .8rem 1.1rem; border-radius: var(--r); box-shadow: 0 10px 40px #000a; }
+  footer.foot { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--soft); font-size: .95rem; }
+  footer.foot .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem 2rem; }
+
+
+  /* ---------- Polish layer: depth, steppers, receipt ---------- */
+  .card, .doc, .slip { background: linear-gradient(180deg, #18130f, #120e0b); box-shadow: var(--lift); }
+  .doc { transition: border-color .25s, translate .25s var(--ease); }
+  .doc:hover { border-color: var(--line2); translate: 0 -2px; }
+  .doc:has(.tag.ok) { border-color: #9ccf8a55; }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):hover, select:hover, textarea:hover { border-color: #f7ecda70; }
+  .btn { transition: background .25s, color .25s, border-color .25s, translate .25s var(--ease), box-shadow .25s; }
+  .btn:not(.outline) { box-shadow: 0 10px 28px -12px #f2a93bb0; }
+  .btn:hover:not(:disabled) { translate: 0 -2px; }
+  .btn:active:not(:disabled) { translate: 0 0; }
+  #next::after { content: "→"; } #back::before { content: "←"; }
+  .chip[aria-pressed=true]::before { content: "✓"; margin-right: .4rem; }
+  .otp-row input { min-height: 3.6rem; }
+
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(40rem 30rem at 85% 40%, #f2a93b1f, transparent 65%), linear-gradient(90deg, #0b0908 0%, #0b090800 45%); pointer-events: none; }
+  .plate { opacity: .24; mask-image: radial-gradient(circle, #000 52%, transparent 71%); -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
+  .slip { box-shadow: var(--lift), 0 40px 90px -50px #f2a93b70; }
+  .perks { list-style: none; padding: 0; margin-top: 2.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 34rem; }
+  .perks li { border-top: 1px solid var(--line2); padding-top: .9rem; }
+  .perks b { display: block; font: 350 1.7rem/1.1 var(--serif); color: var(--accent); letter-spacing: -.02em; }
+  .perks span { font-size: .9rem; color: var(--soft); line-height: 1.35; display: block; margin-top: .3rem; }
+  .how li { border: 1px solid var(--line); border-radius: var(--r); padding: 1.5rem; background: linear-gradient(180deg, #18130f, #120e0b); transition: border-color .25s, translate .25s var(--ease); }
+  .how li:hover { border-color: #f2a93b80; translate: 0 -3px; }
+  .ready { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+  .ready > div { display: flex; gap: .9rem; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r); padding: 1.1rem; background: #120e0b; }
+  .ready b { font: 350 1.2rem/1.2 var(--serif); display: block; } .ready small { color: var(--soft); font-size: .9rem; display: block; margin-top: .2rem; }
+  .band .lede { color: var(--soft); margin-top: 1rem; max-width: 40rem; }
+
+  .rail ol { list-style: none; padding: 0; margin: 1.75rem 0 0; }
+  .rail li { position: relative; }
+  .rail li:not(:last-child)::after { content: ""; position: absolute; left: 1.075rem; top: 2.85rem; bottom: -.7rem; width: 1px; background: var(--line2); }
+  .rail li.done:not(:last-child)::after { background: var(--accent); }
+  .rail button { all: unset; box-sizing: border-box; display: flex; align-items: flex-start; gap: 1rem; width: 100%; padding: .7rem 0; cursor: pointer; color: var(--soft); transition: color .2s; }
+  .rail button:disabled { cursor: default; opacity: .45; }
+  .rail button:hover:not(:disabled) { color: var(--cream); }
+  .rail .n { width: 2.15rem; height: 2.15rem; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font: 500 .78rem/1 var(--mono); color: var(--soft); background: var(--bg); flex: none; position: relative; z-index: 1; transition: all .25s; }
+  .rail .active button { color: var(--cream); }
+  .rail .active .n { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px #f2a93b29; }
+  .rail .done .n { background: var(--accent); border-color: var(--accent); color: #1a0f04; font-weight: 700; }
+  .rail small { display: block; font-size: .85rem; color: var(--soft); }
+  .dock { box-shadow: 0 -20px 40px -20px #000; }
+  .dockbar { position: absolute; left: 0; top: -1px; height: 2px; width: 0; background: var(--accent); transition: width .5s var(--ease); }
+
+  .timeline { list-style: none; padding: 0; margin-top: .5rem; }
+  .timeline li { position: relative; padding: 0 0 1.5rem 2.6rem; color: var(--soft); }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: 0; top: .1rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1px solid var(--line2); background: var(--bg); font: 700 .72rem/1.4rem var(--text); text-align: center; color: #1a0f04; box-sizing: border-box; }
+  .timeline li:not(:last-child)::after { content: ""; position: absolute; left: .7rem; top: 1.5rem; bottom: -.1rem; width: 1px; background: var(--line2); }
+  .timeline li.done { color: var(--cream); }
+  .timeline li.done::before { content: "✓"; background: var(--accent); border-color: var(--accent); line-height: 1.3rem; }
+  .timeline li.done:has(+ li.done)::after, .timeline li.done:has(+ li.now)::after { background: var(--accent); }
+  .timeline li.now { color: var(--cream); }
+  .timeline li.now::before { border-color: var(--accent); animation: pulse 2s ease-out infinite; }
+  .timeline small { display: block; color: var(--accent); font-size: .88rem; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 #f2a93b80; } to { box-shadow: 0 0 0 .7rem #f2a93b00; } }
+
+  .okmark { width: 4.5rem; height: 4.5rem; margin-bottom: 1.5rem; color: var(--good); display: block; }
+  .okmark circle { stroke-dasharray: 152; stroke-dashoffset: 152; animation: draw .7s var(--ease) .1s forwards; }
+  .okmark path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .4s var(--ease) .7s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .receipt { border-color: #f2a93b80; background: linear-gradient(180deg, #f2a93b1a, #f2a93b00 9rem), linear-gradient(180deg, #18130f, #120e0b); }
+  .receipt .review-head { padding-bottom: 1rem; border-bottom: 1px dashed var(--line2); align-items: center; }
+  dl.rows dd.big { font: 350 1.7rem/1.1 var(--serif); color: var(--accent); }
+  .methods { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px dashed var(--line2); }
+  .methods span { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); border: 1px solid var(--line2); border-radius: 4rem; padding: .3rem .75rem; }
+  .secure { display: flex; gap: .6rem; align-items: flex-start; } .secure svg { width: 1.1rem; height: 1.1rem; color: var(--good); flex: none; margin-top: .15rem; }
+  .fee { box-shadow: var(--lift); flex-wrap: wrap; }
+  .toast { border-radius: var(--r-in); }
+  @media (prefers-reduced-motion: reduce) { .okmark circle, .okmark path { animation: none; stroke-dashoffset: 0; } .timeline li.now::before { animation: none; } .btn, .doc, .how li { transition: none; translate: none !important; } }
+  @media print {
+    :root { --bg: #fff; --bg2: #fff; --bg3: #fff; --cream: #111; --soft: #444; --accent: #7a4d00; --good: #1d6b1d; --line: #ccc; --line2: #bbb; }
+    body { background: #fff; } header.top, footer.foot, .dock, .toast, .btn, #stFeeBox, #stMark, #stTimeline, #stLede { display: none !important; }
+    .card, .receipt { background: #fff !important; box-shadow: none; break-inside: avoid; } .status .wrap { padding: 0; max-width: none; } .status h1 { font-size: 2rem; margin: .5rem 0 1rem; }
+  }
+
+  @media (max-width: 60em) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .plate { left: 70%; opacity: .14; }
+    .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wizard .wrap { grid-template-columns: 1fr; }
+    .rail { position: static; }
+    .rail ol { display: none; }
+    .grid, .doc-grid, .checklist { grid-template-columns: 1fr; }
+    dl.bill { grid-template-columns: 1fr auto; gap: .55rem 1rem; } dl.bill dd { margin-bottom: 0; }
+    dl.rows { grid-template-columns: 1fr; gap: .1rem; } dl.rows dd { margin-bottom: .6rem; }
+    .seg { grid-template-columns: 1fr; }
+    .logo span { display: none; } header.top .wrap { height: 4.5rem; } .logo img { height: 3.25rem; }
+    .perks b { font-size: 1.3rem; } .hero::before { background: linear-gradient(180deg, #0b090899, #0b0908); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="https://www.maniruchi.com/"><img src="portal-assets/logo-small.webp" alt="ಮನಿ ರುಚಿ Mani Ruchi"><span>Chef partner portal</span></a>
+  <div class="who" id="who" hidden><span id="whoPhone"></span><button class="textbtn" id="logout" type="button">Sign out</button></div>
+  <a class="textbtn" id="callLink" href="tel:+919663625199">Call 9663625199</a>
+</div></header>
+
+<!-- ================= Gate: hero and sign in ================= -->
+<main id="gate">
+  <section class="hero">
+    <img class="plate" src="portal-assets/masala-dosa.webp" alt="" width="800" height="800">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Become a home chef</p>
+        <h1>Cook at home. <em>Earn</em> from every order.</h1>
+        <p class="lede">Choose your own dishes and timings. You do the cooking, and we take care of delivery. Register here and upload your documents in one sitting.</p>
+        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>7 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
+      </div>
+      <div class="slip" id="signin">
+        <form id="phoneForm" novalidate>
+          <h2>Start your application</h2>
+          <p>Enter your mobile number. We will send a 6-digit code to confirm it is yours.</p>
+          <div class="field" style="margin-top:1.25rem"><label for="loginMobile">Mobile number</label>
+            <div class="prefix"><span>+91</span><input id="loginMobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
+            <div class="err" id="phoneErr"></div></div>
+          <button class="btn wide" style="margin-top:1.25rem" id="sendOtp">Send code</button>
+          <p class="hint">Already applied? Sign in with the same number to see your status.</p>
+        </form>
+        <form id="otpForm" novalidate hidden>
+          <h2>Enter the code</h2>
+          <p>Sent to +91 <b id="otpPhone"></b>. <button class="textbtn" type="button" id="changePhone">Change number</button></p>
+          <div class="field" style="margin-top:1.25rem"><label for="otp0">6-digit code</label>
+            <div class="otp-row" id="otpRow"></div><div class="err" id="otpErr"></div></div>
+          <button class="btn wide" style="margin-top:1.25rem" id="verifyOtp">Verify and continue</button>
+          <p class="hint"><button class="textbtn" type="button" id="resendOtp">Send the code again</button> <span id="resendWait"></span></p>
+          <p class="devnote" id="devNote" hidden>Local testing: the code is 000000.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="band"><div class="wrap">
+    <h2>Keep these <em>ready</em></h2>
+    <p class="lede">You will also need your 14-digit FSSAI number, bank account number and IFSC code. Your progress is saved on this device, so you can stop and come back.</p>
+    <div class="ready" id="ready"></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <h2>How it <em>works</em></h2>
+    <ol class="how">
+      <li><h3>Join</h3><p>Register as a home chef and upload your documents.</p></li>
+      <li><h3>List your menu</h3><p>Add your dishes and set your timings.</p></li>
+      <li><h3>Cook</h3><p>Cook fresh in your own kitchen.</p></li>
+      <li><h3>Earn</h3><p>We deliver, and you earn with every order.</p></li>
+    </ol>
+  </div></section>
+</main>
+
+<!-- ================= Wizard ================= -->
+<main id="wizard" class="wizard" hidden><div class="wrap">
+  <aside class="rail">
+    <p class="eyebrow" id="eyebrow">Step 01 of 06</p>
+    <div class="progress"><i id="bar"></i></div>
+    <ol id="steps"></ol>
+  </aside>
+
+  <form id="form" novalidate>
+    <section class="panel" data-step="0">
+      <h2>Tell us about <em>you</em></h2>
+      <p class="sub">These details are used to verify your identity and to contact you about your application.</p>
+      <div class="card"><div class="grid">
+        <div class="field full"><label for="fullName">Full name<span class="req">*</span></label>
+          <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your ID proof" data-rule="required"><div class="err">Enter your full name.</div></div>
+        <div class="field"><label for="mobileNumber">Mobile number</label>
+          <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" readonly></div><div class="help">Confirmed by code.</div></div>
+        <div class="field"><label for="whatsappNumber">WhatsApp number<span class="req">*</span></label>
+          <div class="prefix"><span>+91</span><input id="whatsappNumber" name="whatsappNumber" inputmode="numeric" maxlength="10" placeholder="10-digit number" data-rule="mobile"></div>
+          <div class="err">Enter a valid 10-digit WhatsApp number.</div>
+          <label class="check"><input type="checkbox" id="sameWa"> Same as mobile number</label></div>
+        <div class="field full"><label for="email">Email<span class="opt">(optional)</span></label>
+          <input id="email" name="email" type="email" maxlength="160" autocomplete="email" placeholder="you@example.com" data-rule="email"><div class="err">Enter a valid email address.</div></div>
+      </div></div>
+    </section>
+
+    <section class="panel" data-step="1">
+      <h2>Your <em>kitchen</em></h2>
+      <p class="sub">Customers will see your kitchen name. The address is used to work out delivery distance.</p>
+      <div class="card"><div class="grid">
+        <div class="field"><label for="kitchenName">Kitchen name<span class="req">*</span></label>
+          <input id="kitchenName" name="kitchenName" maxlength="120" placeholder="e.g. Amma's Kitchen" data-rule="required"><div class="err">Enter your kitchen name.</div></div>
+        <div class="field"><label for="businessName">Business name<span class="opt">(optional)</span></label>
+          <input id="businessName" name="businessName" maxlength="120" placeholder="If different from kitchen name"></div>
+        <div class="field full"><label for="addressLine">Address<span class="req">*</span></label>
+          <input id="addressLine" name="addressLine" maxlength="300" autocomplete="street-address" placeholder="House number, street, landmark" data-rule="required"><div class="err">Enter your kitchen address.</div></div>
+        <div class="field"><label for="areaLocality">Area / locality<span class="req">*</span></label>
+          <input id="areaLocality" name="areaLocality" maxlength="120" placeholder="e.g. Jayanagar" data-rule="required"><div class="err">Enter your area.</div></div>
+        <div class="field"><label for="city">City<span class="req">*</span></label>
+          <input id="city" name="city" maxlength="120" value="Bengaluru" data-rule="required"><div class="err">Enter your city.</div></div>
+        <div class="field"><label for="pincode">Pincode<span class="req">*</span></label>
+          <input id="pincode" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" data-rule="pincode"><div class="err">Enter a 6-digit pincode.</div></div>
+        <div class="field"><label>Kitchen location<span class="opt">(optional)</span></label>
+          <button type="button" class="btn outline small" id="locate">Use my current location</button>
+          <div class="help" id="locText">Stand in your kitchen when you tap this.</div>
+          <input type="hidden" name="latitude" id="latitude"><input type="hidden" name="longitude" id="longitude"></div>
+      </div></div>
+    </section>
+
+    <section class="panel" data-step="2">
+      <h2>Licence and <em>bank</em> details</h2>
+      <p class="sub">Anyone who makes food to sell must register with FSSAI or hold a licence. Your bank details are used only to pay your earnings.</p>
+      <div class="card">
+        <h3>Food licence and identity</h3><p class="card-sub">You will upload copies of these in the documents step.</p>
+        <div class="grid">
+          <div class="field"><label for="fssaiNumber">FSSAI number<span class="req">*</span></label>
+            <input id="fssaiNumber" name="fssaiNumber" inputmode="numeric" maxlength="14" placeholder="14 digits" data-rule="fssai"><div class="err">The FSSAI number must be 14 digits.</div></div>
+          <div class="field"><label for="idProofType">ID proof type<span class="req">*</span></label>
+            <select id="idProofType" name="idProofType" data-rule="required"><option value="">Select</option><option>Aadhaar Card</option><option>PAN Card</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option></select>
+            <div class="err">Choose the ID you will upload.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Bank account for payouts</h3><p class="card-sub">The account must be in your name or your business name.</p>
+        <div class="grid">
+          <div class="field full"><label for="accountHolderName">Account holder name<span class="req">*</span></label>
+            <input id="accountHolderName" name="accountHolderName" maxlength="120" data-rule="required"><div class="err">Enter the account holder name.</div></div>
+          <div class="field"><label for="accountNumber">Account number<span class="req">*</span></label>
+            <input id="accountNumber" name="accountNumber" inputmode="numeric" maxlength="18" autocomplete="off" data-rule="account"><div class="err">Enter a 9 to 18 digit account number.</div></div>
+          <div class="field"><label for="accountNumber2">Confirm account number<span class="req">*</span></label>
+            <input id="accountNumber2" name="accountNumber2" inputmode="numeric" maxlength="18" autocomplete="off" data-rule="match:accountNumber"><div class="err">The account numbers do not match.</div></div>
+          <div class="field"><label for="ifscCode">IFSC code<span class="req">*</span></label>
+            <input id="ifscCode" name="ifscCode" maxlength="11" placeholder="e.g. SBIN0001234" style="text-transform:uppercase" data-rule="ifsc"><div class="err">Enter a valid 11-character IFSC code.</div></div>
+          <div class="field"><label for="bankName">Bank name<span class="req">*</span></label>
+            <input id="bankName" name="bankName" maxlength="120" data-rule="required"><div class="err">Enter your bank name.</div></div>
+          <div class="field full"><label for="upiId">UPI ID<span class="opt">(optional)</span></label>
+            <input id="upiId" name="upiId" maxlength="120" placeholder="name@bank" data-rule="upi"><div class="err">Enter a valid UPI ID, like name@bank.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-step="3">
+      <h2>What you <em>cook</em></h2>
+      <p class="sub">This helps us show your kitchen to the right customers.</p>
+      <div class="card"><div class="group" id="g-foodType"><span class="group-label">Food type<span class="req">*</span></span>
+        <div class="seg">
+          <label class="veg"><input type="radio" name="foodType" value="Veg"><span><i></i>Vegetarian</span></label>
+          <label class="non"><input type="radio" name="foodType" value="Non-Veg"><span><i></i>Non-vegetarian</span></label>
+          <label class="both"><input type="radio" name="foodType" value="Both"><span><i></i>Both</span></label>
+        </div><div class="err">Choose a food type.</div></div></div>
+      <div class="card">
+        <div class="group" id="g-cuisines"><span class="group-label">Cuisines<span class="req">*</span><span class="opt">choose up to 3</span></span>
+          <div class="chips" data-chips="cuisines" data-max="3"></div><div class="err">Choose at least one cuisine.</div></div>
+        <div class="group" id="g-foodCategories" style="margin-top:1.5rem"><span class="group-label">Food categories<span class="req">*</span></span>
+          <div class="chips" data-chips="foodCategories" data-max="15"></div><div class="err">Choose at least one category.</div></div>
+      </div>
+      <div class="card"><div class="grid">
+        <div class="field full"><label for="specialDishes">Dishes you cook best<span class="opt">(optional)</span></label>
+          <input id="specialDishes" name="specialDishes" maxlength="500" placeholder="e.g. Bisi bele bath, ragi mudde, obbattu"></div>
+        <div class="field"><label for="dailyCapacity">Meals you can cook per day<span class="req">*</span></label>
+          <select id="dailyCapacity" name="dailyCapacity" data-rule="required"><option value="">Select</option><option>Up to 10</option><option>10 to 25</option><option>25 to 50</option><option>50 to 100</option><option>More than 100</option></select>
+          <div class="err">Choose your daily capacity.</div></div>
+        <div class="field full"><label for="bio">About your kitchen<span class="opt">(optional)</span></label>
+          <textarea id="bio" name="bio" maxlength="1000" placeholder="A few lines customers will read on your profile"></textarea><div class="help"><span id="bioCount">0</span> / 1000</div></div>
+      </div></div>
+    </section>
+
+    <section class="panel" data-step="4">
+      <h2>Upload your <em>documents</em></h2>
+      <p class="sub">Drag a file onto a box, or tap to choose one. On a phone you can take a photo directly.</p>
+      <div class="note"><div>Accepted files: JPG, PNG, WEBP or PDF, up to 5 MB each. Make sure all four corners are visible and the text is readable.</div></div>
+      <div class="doc-grid" id="docs"></div>
+      <div class="fee" style="margin-top:1.25rem"><div><small class="mono">One-time registration fee</small><b>₹588.82</b><small>₹499 + 18% GST (₹89.82), paid online with Razorpay in the next step. You will see your full application and receipt after you pay.</small></div></div>
+      <div class="card"><label class="check" id="termsWrap" style="margin:0;color:var(--cream)"><input type="checkbox" id="agreedToTerms" name="agreedToTerms">
+        <span>I confirm that the details and documents I have given are true, and I agree to the Mani Ruchi <a href="https://www.maniruchi.com/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="https://www.maniruchi.com/privacy" target="_blank" rel="noopener">Privacy policy</a>.</span></label></div>
+    </section>
+  </form>
+</div></main>
+
+<div class="dock" id="dock" hidden><i class="dockbar" id="dockBar"></i><div class="wrap">
+  <button type="button" class="btn outline" id="back">Back</button>
+  <span class="count" id="count"></span>
+  <button type="button" class="btn" id="next">Continue</button>
+</div></div>
+
+<!-- ================= Payment ================= -->
+<main id="pay" class="status" hidden><div class="wrap">
+  <span class="pillstat wait">Step 06 of 07 · Payment</span>
+  <h1>Pay the <em>registration fee</em></h1>
+  <p class="lede">Your details and documents are saved. Pay the one-time registration fee. After payment you will see your full application and your receipt.</p>
+  <div class="card"><div class="review-head"><h3 id="payKitchen"></h3><span class="mono" style="color:var(--soft)">One-time fee</span></div>
+    <dl class="rows bill"><dt>Registration fee</dt><dd id="payBase"></dd><dt>GST (<span id="payGstPct">18</span>%)</dt><dd id="payGst"></dd><dt class="tot">Total to pay</dt><dd class="tot" id="payTotal"></dd></dl>
+    <div class="methods"><span>UPI</span><span>Cards</span><span>Net banking</span><span>Wallets</span></div></div>
+  <div class="reason" id="payErr" role="alert" hidden></div>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <button class="btn" id="payNow" type="button">Pay now</button>
+    <button class="btn outline" id="payLater" type="button">View my application</button>
+  </div>
+  <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Payment is handled by Razorpay. You can pay by UPI, card, net banking or wallet. Mani Ruchi never sees or stores your card details.</span></p>
+</div></main>
+
+<!-- ================= Status ================= -->
+<main id="status" class="status" hidden><div class="wrap">
+  <svg class="okmark" id="stMark" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M16 27l7 7 13-15"/></svg>
+  <span class="pillstat" id="stPill"></span>
+  <h1 id="stTitle"></h1>
+  <p class="lede" id="stLede"></p>
+  <div class="reason" id="stReason" hidden></div>
+  <div class="card"><div class="review-head"><h3 id="stKitchen"></h3><span class="mono" id="stDate" style="color:var(--soft)"></span></div>
+    <ol class="timeline" id="stTimeline"></ol></div>
+  <div class="card receipt" id="stTxn" hidden><div class="review-head"><h3>Payment receipt</h3><span class="pillstat ok">Paid</span></div><dl class="rows" id="stTxnRows"></dl></div>
+  <div class="card"><div class="review-head"><h3>Documents received</h3></div><ul class="checklist" id="stDocs"></ul></div>
+  <div class="fee" id="stFeeBox"><div><small class="mono">Registration fee</small><b id="stFee">₹588.82</b><small>Not paid yet. Pay online to complete your application.</small></div><button class="btn" id="stPay" type="button">Pay now</button></div>
+  <div class="card"><div class="review-head"><h3>Review your application</h3><span class="mono" style="color:var(--soft)">Step 07 of 07</span></div><div id="stApp"></div></div>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <button class="btn" id="stEdit" type="button" hidden>Edit and resubmit</button>
+    <button class="btn outline" id="stRefresh" type="button">Check status again</button>
+    <button class="btn outline" id="stPrint" type="button" hidden>Print receipt</button>
+  </div>
+</div></main>
+
+<footer class="foot"><div class="wrap"><span>ಮನಿ ರುಚಿ Mani Ruchi · Homemade food. Made with love.</span><span>Help: <a href="tel:+919663625199">9663625199</a> · <a href="https://www.instagram.com/mani__ruchi/" target="_blank" rel="noopener">@mani__ruchi</a></span></div></footer>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script>
+/* ------------------------------------------------------------------
+   Backend connection. On this computer the portal talks to the local
+   backend. On maniruchi.com (it is served at www.maniruchi.com/join/register)
+   it talks to api.maniruchi.com. Anywhere else it expects the API on the
+   same site under /api.
+   Calls used: /auth/otp/request, /auth/otp/verify, /auth/refresh,
+   /chefs/me/registration, /chefs/register, /chefs/documents, /uploads,
+   /payments/chef-registration/razorpay, /payments/chef-registration/verify.
+------------------------------------------------------------------- */
+const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const ON_MANIRUCHI = /(^|\.)maniruchi\.com$/.test(location.hostname) && location.hostname !== "api.maniruchi.com";
+const API = IS_LOCAL ? "http://localhost:3000/api" : ON_MANIRUCHI ? "https://api.maniruchi.com/api" : "/api";
+
+const STEPS = [
+  { label: "About you", hint: "Name and contact" }, { label: "Your kitchen", hint: "Name and address" },
+  { label: "Licence and bank", hint: "FSSAI, ID, payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
+  { label: "Documents", hint: "Proofs and photos" }, { label: "Payment", hint: "Registration fee" }, { label: "Review", hint: "Application and receipt" },
+];
+const LAST = 4; /* last step of the form; payment and review follow on their own pages */
+const OPTIONS = {
+  cuisines: ["Kannada / Local", "South Indian", "North Indian", "Andhra", "Kerala", "Tamil", "Maharashtrian", "Gujarati", "Bengali", "Chinese", "Continental", "Bakery"],
+  foodCategories: ["Veg meals", "Non-veg meals", "Snacks", "Salads", "Pickles", "Sweets & desserts", "Breakfast", "Tiffin", "Biryani", "Bakery", "Beverages", "Bulk orders"],
+};
+const ICON = {
+  user: '<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1.500-3.500 4.500-5 8-5s6.500 1.500 8 5"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.400-3 7.600-7 9-4-1.400-7-4.600-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h7M16 10h1"/>',
+  home: '<path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M9.500 10v8M14.500 10v8M19 10v8M3 20h18"/>',
+  pot: '<path d="M4 11h16v4a5 5 0 01-5 5H9a5 5 0 01-5-5zM2 11h20M9 7c0-1.500 1-1.500 1-3M14 7c0-1.500 1-1.500 1-3"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  upload: '<path d="M12 16V5M7.500 9.500L12 5l4.500 4.500M5 19h14"/>',
+};
+const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+
+/* via "register": the file URL travels inside the registration. via "document": sent to /chefs/documents with this type. */
+const DOCS = [
+  { key: "profilePhoto", title: "Your photo", desc: "A clear, recent photo of your face.", icon: "user", required: true, images: true, via: "register", folder: "chefs" },
+  { key: "fssaiCertificate", title: "FSSAI certificate", desc: "Registration or licence certificate.", icon: "shield", required: true, via: "register", folder: "documents", type: "fssai_license" },
+  { key: "idProof", title: "ID proof", desc: "The ID you selected in step 3.", icon: "card", required: true, via: "register", folder: "documents", type: "id_proof" },
+  { key: "addressProof", title: "Address proof", desc: "Electricity bill, rental agreement or Aadhaar.", icon: "home", required: false, via: "document", type: "address_proof" },
+  { key: "bankProof", title: "Bank proof", desc: "Cancelled cheque or first page of passbook.", icon: "bank", required: true, via: "document", type: "bank_proof" },
+  { key: "kitchenPhotos", title: "Kitchen photos", desc: "Cooking area, storage and washing area. Up to 5 photos.", icon: "camera", required: true, images: true, multiple: 5, via: "document", type: "kitchen_photo" },
+  { key: "foodPhotos", title: "Food photos", desc: "Dishes you have cooked. Up to 10 photos.", icon: "pot", required: false, images: true, multiple: 10, via: "register", folder: "food" },
+];
+const MAX_BYTES = 5 * 1024 * 1024, IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const form = $("#form");
+const state = { step: 0, reached: 0, phone: "", chips: { cuisines: [], foodCategories: [] }, files: {}, existing: {}, server: null };
+DOCS.forEach((d) => { state.files[d.key] = d.multiple ? [] : null; state.existing[d.key] = d.multiple ? [] : null; });
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 7000); }
+function show(view) { ["gate", "wizard", "pay", "status"].forEach((v) => ($("#" + v).hidden = v !== view)); $("#dock").hidden = view !== "wizard"; $("#toast").hidden = true; window.scrollTo(0, 0); }
+
+/* ================= API ================= */
+const session = { get token() { return sessionStorage.getItem("mr_token") || ""; }, set token(v) { v ? sessionStorage.setItem("mr_token", v) : sessionStorage.removeItem("mr_token"); } };
+async function api(path, opts = {}, retry = true) {
+  const headers = { ...(opts.json ? { "Content-Type": "application/json" } : {}), ...(session.token ? { Authorization: "Bearer " + session.token } : {}) };
+  let res;
+  try { res = await fetch(API + path, { method: opts.method || "GET", headers, credentials: "include", body: opts.json ? JSON.stringify(opts.json) : opts.body }); }
+  catch (e) { throw new Error("Cannot reach the server. Check your connection and try again."); }
+  if (res.status === 401 && retry && session.token && !path.startsWith("/auth/")) {
+    const r = await fetch(API + "/auth/refresh", { method: "POST", credentials: "include" }).catch(() => null);
+    const body = r && r.ok ? await r.json().catch(() => null) : null;
+    if (body && body.accessToken) { session.token = body.accessToken; return api(path, opts, false); }
+    signOut(); throw new Error("Your session has ended. Please sign in again.");
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) { const err = new Error([].concat(body.message || `Request failed (${res.status})`).join(". ")); err.status = res.status; throw err; }
+  return body;
+}
+
+/* ================= Sign in ================= */
+const otpInputs = [];
+$("#otpRow").innerHTML = Array.from({ length: 6 }, (_, i) => `<input id="otp${i}" inputmode="numeric" maxlength="1" autocomplete="${i ? "off" : "one-time-code"}" aria-label="Digit ${i + 1}">`).join("");
+$$("#otpRow input").forEach((el, i, all) => {
+  otpInputs.push(el);
+  el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(-1); if (el.value && all[i + 1]) all[i + 1].focus(); });
+  el.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !el.value && all[i - 1]) all[i - 1].focus(); });
+  el.addEventListener("paste", (e) => { const d = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6); if (d.length > 1) { e.preventDefault(); all.forEach((x, k) => (x.value = d[k] || "")); all[Math.min(d.length, 5)].focus(); } });
+});
+$("#devNote").hidden = !IS_LOCAL;
+function fieldErr(id, msg) { const e = $(id); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
+let resendTimer;
+function startResendWait() {
+  let s = 60; const b = $("#resendOtp"), w = $("#resendWait"); b.disabled = true; clearInterval(resendTimer);
+  resendTimer = setInterval(() => { s--; w.textContent = s > 0 ? `in ${s}s` : ""; if (s <= 0) { b.disabled = false; clearInterval(resendTimer); } }, 1000); w.textContent = "in 60s";
+}
+async function requestOtp(btn) {
+  const mobile = $("#loginMobile").value.trim();
+  if (!/^[6-9]\d{9}$/.test(mobile)) { fieldErr("#phoneErr", "Enter a valid 10-digit mobile number."); $("#loginMobile").focus(); return; }
+  fieldErr("#phoneErr", ""); btn.disabled = true;
+  try {
+    await api("/auth/otp/request", { method: "POST", json: { mobile } });
+    state.phone = mobile; $("#otpPhone").textContent = mobile; $("#phoneForm").hidden = true; $("#otpForm").hidden = false;
+    otpInputs.forEach((x) => (x.value = "")); otpInputs[0].focus(); startResendWait();
+  } catch (e) { fieldErr("#phoneErr", e.message); } finally { btn.disabled = false; }
+}
+$("#phoneForm").addEventListener("submit", (e) => { e.preventDefault(); requestOtp($("#sendOtp")); });
+$("#loginMobile").addEventListener("input", (e) => (e.target.value = e.target.value.replace(/\D/g, "")));
+$("#resendOtp").onclick = () => requestOtp($("#resendOtp"));
+$("#changePhone").onclick = () => { $("#otpForm").hidden = true; $("#phoneForm").hidden = false; $("#loginMobile").focus(); };
+$("#otpForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = otpInputs.map((x) => x.value).join("");
+  if (code.length !== 6) { fieldErr("#otpErr", "Enter all 6 digits."); return; }
+  fieldErr("#otpErr", ""); const btn = $("#verifyOtp"); btn.disabled = true;
+  try {
+    /* The backend only lets approved chefs sign in with the chef role, so a new applicant is confirmed as a basic account first. */
+    const out = await api("/auth/otp/verify", { method: "POST", json: { mobile: state.phone, code, role: "customer" } });
+    session.token = out.accessToken; sessionStorage.setItem("mr_phone", state.phone);
+    await enter();
+  } catch (err) { fieldErr("#otpErr", err.message); } finally { btn.disabled = false; }
+});
+function signOut() {
+  api("/auth/logout", { method: "POST" }, false).catch(() => {});
+  session.token = ""; sessionStorage.removeItem("mr_phone"); $("#who").hidden = true; $("#callLink").hidden = false;
+  $("#otpForm").hidden = true; $("#phoneForm").hidden = false; show("gate");
+}
+$("#logout").onclick = signOut;
+
+/* After sign in: load any existing application, then show the form or the status. */
+async function enter() {
+  state.phone = sessionStorage.getItem("mr_phone") || state.phone;
+  const data = await api("/chefs/me/registration");
+  state.server = data; state.phone = (data.user && data.user.phone) || state.phone;
+  $("#whoPhone").textContent = "+91 " + state.phone; $("#who").hidden = false; $("#callLink").hidden = true;
+  form.elements.mobileNumber.value = state.phone;
+  if (data.effectiveStatus === "under_verification" && !isPaid()) { renderPay(); show("pay"); }
+  else if (["under_verification", "approved", "rejected", "suspended"].includes(data.effectiveStatus)) { renderStatus(); show("status"); }
+  else { loadDraft(); prefillFromServer(); startWizard(); }
+}
+
+/* ================= Draft and prefill ================= */
+const draftKey = () => "mr_chef_draft_" + state.phone;
+function saveDraft() {
+  const data = Object.fromEntries(new FormData(form).entries()); delete data.accountNumber; delete data.accountNumber2;
+  localStorage.setItem(draftKey(), JSON.stringify({ data, chips: state.chips }));
+}
+function setField(k, v) {
+  const el = form.elements[k]; if (!el || v == null || v === "") return;
+  if (el instanceof RadioNodeList) el.value = v; else if (el.type === "checkbox") el.checked = v === true || v === "on"; else el.value = v;
+}
+function loadDraft() {
+  try { const d = JSON.parse(localStorage.getItem(draftKey()) || "null"); if (!d) return;
+    Object.entries(d.data || {}).forEach(([k, v]) => k !== "mobileNumber" && setField(k, v)); Object.assign(state.chips, d.chips || {}); } catch (e) { /* ignore a damaged draft */ }
+}
+function prefillFromServer() {
+  const r = state.server && state.server.registration; if (!r) return;
+  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "idProofType", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
+  setField("addressLine", (state.server.chefProfile && state.server.chefProfile.addressLine) || r.fullAddress);
+  setField("accountNumber", r.accountNumber); setField("accountNumber2", r.accountNumber);
+  setField("latitude", r.latitude); setField("longitude", r.longitude);
+  if (Array.isArray(r.cuisines) && r.cuisines.length) state.chips.cuisines = r.cuisines.slice(0, 3);
+  if (Array.isArray(r.foodCategories) && r.foodCategories.length) state.chips.foodCategories = r.foodCategories;
+  /* Remember what the server already holds, so nothing has to be uploaded twice. */
+  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null; state.existing.idProof = r.idProof || null;
+  state.existing.foodPhotos = Array.isArray(r.foodPhotos) ? r.foodPhotos : [];
+  const docs = state.server.documents || [];
+  state.existing.addressProof = docs.some((d) => d.type === "address_proof") || null;
+  state.existing.bankProof = docs.some((d) => d.type === "bank_proof") || null;
+  state.existing.kitchenPhotos = docs.filter((d) => d.type === "kitchen_photo" && !/^Food Photo/i.test(d.label || ""));
+}
+const hasExisting = (d) => (d.multiple ? state.existing[d.key].length > 0 : !!state.existing[d.key]);
+const hasNew = (d) => (d.multiple ? state.files[d.key].length > 0 : !!state.files[d.key]);
+
+/* ================= Wizard ================= */
+function startWizard() { renderChips(); renderDocs(); $("#bioCount").textContent = form.elements.bio.value.length; if ($("#latitude").value) $("#locText").textContent = "Location captured."; state.reached = 0; show("wizard"); go(0); }
+function renderSteps() {
+  $("#steps").innerHTML = STEPS.map((s, i) => `<li class="${i === state.step ? "active" : i < state.reached ? "done" : ""}"><button type="button" data-go="${i}" ${i > state.reached || i > LAST ? "disabled" : ""} ${i === state.step ? 'aria-current="step"' : ""}>
+    <span class="n">${i !== state.step && i < state.reached ? "✓" : String(i + 1).padStart(2, "0")}</span><span>${s.label}<small>${s.hint}</small></span></button></li>`).join("");
+}
+function go(n) {
+  state.step = n; state.reached = Math.max(state.reached, n);
+  $$(".panel").forEach((p) => p.classList.toggle("on", +p.dataset.step === n));
+  $("#eyebrow").textContent = `Step ${String(n + 1).padStart(2, "0")} of ${String(STEPS.length).padStart(2, "0")}`;
+  $("#dockBar").style.width = `${((n + 1) / STEPS.length) * 100}%`;
+  $("#bar").style.width = `${((n + 1) / STEPS.length) * 100}%`;
+  $("#back").style.visibility = n === 0 ? "hidden" : "";
+  $("#next").textContent = n === LAST ? "Save and pay" : "Continue";
+  $("#count").textContent = n === 4 ? docCountText() : STEPS[n].label;
+  renderSteps(); window.scrollTo(0, 0);
+}
+const RULES = {
+  required: (v) => v.length > 0, mobile: (v) => /^[6-9]\d{9}$/.test(v), email: (v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+  pincode: (v) => /^[1-9]\d{5}$/.test(v), fssai: (v) => /^\d{14}$/.test(v), account: (v) => /^\d{9,18}$/.test(v),
+  ifsc: (v) => /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(v), upi: (v) => v === "" || /^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(v),
+};
+function checkField(el) {
+  const rule = el.dataset.rule; if (!rule) return true; const v = el.value.trim();
+  const ok = rule.startsWith("match:") ? v !== "" && v === form.elements[rule.slice(6)].value.trim() : RULES[rule](v);
+  el.closest(".field").classList.toggle("bad", !ok); el.setAttribute("aria-invalid", String(!ok)); return ok;
+}
+function validateStep(n) {
+  const panel = $(`.panel[data-step="${n}"]`); let firstBad = null;
+  $$("[data-rule]", panel).forEach((el) => { if (!checkField(el) && !firstBad) firstBad = el; });
+  if (n === 3) [["g-foodType", !!form.elements.foodType.value], ["g-cuisines", state.chips.cuisines.length > 0], ["g-foodCategories", state.chips.foodCategories.length > 0]]
+    .forEach(([id, ok]) => { $("#" + id).classList.toggle("bad", !ok); if (!ok && !firstBad) firstBad = $("#" + id + " input, #" + id + " button"); });
+  if (n === 4) DOCS.forEach((d) => { const ok = !d.required || hasNew(d) || hasExisting(d); const box = $("#doc-" + d.key); box.classList.toggle("bad", !ok);
+    if (!ok) { $(".err", box).textContent = "This document is required."; if (!firstBad) firstBad = $("[data-pick]", box); } });
+  if (n === 4 && !firstBad) { const ok = $("#agreedToTerms").checked; $("#termsWrap").classList.toggle("bad-text", !ok); if (!ok) { firstBad = $("#agreedToTerms"); toast("Please tick the declaration to continue."); } }
+  if (firstBad) { firstBad.focus(); firstBad.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  return !firstBad;
+}
+function renderChips() {
+  $$("[data-chips]").forEach((wrap) => {
+    const key = wrap.dataset.chips, max = +wrap.dataset.max;
+    const all = [...new Set([...OPTIONS[key], ...state.chips[key]])];
+    wrap.innerHTML = all.map((o) => `<button type="button" class="chip" aria-pressed="${state.chips[key].includes(o)}">${esc(o)}</button>`).join("");
+    wrap.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; const list = state.chips[key], i = list.indexOf(b.textContent);
+      if (i >= 0) list.splice(i, 1); else if (list.length < max) list.push(b.textContent); else { toast(`You can choose up to ${max}.`); return; }
+      b.setAttribute("aria-pressed", String(i < 0)); wrap.closest(".group").classList.remove("bad"); saveDraft(); };
+  });
+}
+
+/* ================= Documents ================= */
+const fmtSize = (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`);
+function fileProblem(file, d) {
+  const allowed = d.images ? IMG_TYPES : [...IMG_TYPES, "application/pdf"];
+  if (!allowed.includes(file.type)) return d.images ? "use a JPG, PNG or WEBP image." : "use a JPG, PNG, WEBP or PDF file.";
+  if (file.size > MAX_BYTES) return `it is ${fmtSize(file.size)}; the limit is 5 MB.`; return "";
+}
+function docCountText() { const need = DOCS.filter((d) => d.required); return `${need.filter((d) => hasNew(d) || hasExisting(d)).length} of ${need.length} required documents added`; }
+function renderDocs() {
+  $("#docs").innerHTML = DOCS.map((d) => `<div class="doc ${d.multiple ? "wide" : ""}" id="doc-${d.key}">
+    <div class="doc-head"><div class="doc-icon">${svg(d.icon)}</div><div><div class="doc-title">${d.title}</div><div class="doc-desc">${d.desc}</div></div><span class="tag" data-tag></span></div>
+    <div data-body></div><div class="err" role="alert"></div>
+    <input type="file" hidden ${d.multiple ? "multiple" : ""} accept="${(d.images ? IMG_TYPES : [...IMG_TYPES, "application/pdf"]).join(",")}"></div>`).join("");
+  DOCS.forEach(bindDoc);
+}
+function bindDoc(d) {
+  const box = $("#doc-" + d.key), input = $("input[type=file]", box), body = $("[data-body]", box), err = $(".err", box);
+  const fail = (m) => { box.classList.add("bad"); err.textContent = m; }, clear = () => { box.classList.remove("bad"); err.textContent = ""; };
+  const release = (it) => { if (it && it.url) URL.revokeObjectURL(it.url); };
+  function add(list) {
+    clear();
+    for (const file of list) {
+      const problem = fileProblem(file, d); if (problem) { fail(`${file.name}: ${problem}`); continue; }
+      const item = { file, url: file.type.startsWith("image/") ? URL.createObjectURL(file) : "" };
+      if (d.multiple) { if (state.files[d.key].length >= d.multiple) { fail(`You can add up to ${d.multiple} photos.`); break; } state.files[d.key].push(item); }
+      else { release(state.files[d.key]); state.files[d.key] = item; }
+    }
+    draw();
+  }
+  function draw() {
+    const f = state.files[d.key], fresh = hasNew(d), kept = hasExisting(d), tag = $("[data-tag]", box);
+    tag.className = "tag " + (fresh || kept ? "ok" : d.required ? "must" : ""); tag.textContent = fresh ? "Added" : kept ? "On file" : d.required ? "Required" : "Optional";
+    const keptLine = kept ? `<p class="kept">Already submitted${d.multiple ? ` (${state.existing[d.key].length})` : ""}. Add a file only if you want to ${d.multiple ? "send more" : "replace it"}.</p>` : "";
+    if (d.multiple) {
+      body.innerHTML = keptLine + `<div class="gallery">${f.map((it, i) => `<div class="shot"><img src="${it.url}" alt="${d.title} ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">×</button></div>`).join("")}
+        ${f.length < d.multiple ? `<div class="add-shot" role="button" tabindex="0" data-pick>+ Add photo<br>${f.length} / ${d.multiple}</div>` : ""}</div>`;
+    } else if (f) {
+      body.innerHTML = `<div class="file">${f.url ? `<img class="thumb" src="${f.url}" alt="Preview of ${d.title}">` : '<div class="thumb">PDF</div>'}
+        <div class="file-meta"><div class="file-name">${esc(f.file.name)}</div><div class="file-size">${fmtSize(f.file.size)} · ready to send</div></div>
+        <div class="file-actions"><button type="button" class="textbtn" data-pick>Replace</button><button type="button" class="textbtn bad" data-rm="0">Remove</button></div></div>`;
+    } else {
+      body.innerHTML = keptLine + `<div class="drop" role="button" tabindex="0" data-pick aria-label="Upload ${d.title}">${svg("upload")}
+        <strong>Drop the file here or <u>browse</u></strong><small>${d.images ? "JPG, PNG or WEBP" : "JPG, PNG, WEBP or PDF"} · up to 5 MB</small></div>`;
+    }
+    if (state.step === 4) $("#count").textContent = docCountText();
+  }
+  box.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { if (d.multiple) release(state.files[d.key].splice(+rm.dataset.rm, 1)[0]); else { release(state.files[d.key]); state.files[d.key] = null; } clear(); draw(); return; }
+    if (e.target.closest("[data-pick]")) input.click();
+  });
+  box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-pick]")) { e.preventDefault(); input.click(); } });
+  input.addEventListener("change", () => { add(input.files); input.value = ""; });
+  const zone = () => $(".drop, .add-shot", box);
+  ["dragenter", "dragover"].forEach((t) => box.addEventListener(t, (e) => { e.preventDefault(); zone() && zone().classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => box.addEventListener(t, (e) => { e.preventDefault(); zone() && zone().classList.remove("over"); }));
+  box.addEventListener("drop", (e) => add(e.dataTransfer.files));
+  draw();
+}
+
+/* ================= Submit ================= */
+async function uploadFile(item, folder) { const fd = new FormData(); fd.append("file", item.file); fd.append("folder", folder); return (await api("/uploads", { method: "POST", body: fd })).url; }
+async function submit() {
+  const btn = $("#next"), say = (t) => (btn.textContent = t); btn.disabled = true; $("#back").disabled = true;
+  try {
+    const g = (k) => form.elements[k].value.trim(), urls = {};
+    const viaRegister = DOCS.filter((d) => d.via === "register"); let done = 0;
+    const total = DOCS.reduce((n, d) => n + (d.multiple ? state.files[d.key].length : state.files[d.key] ? 1 : 0), 0);
+    for (const d of viaRegister) {
+      if (d.multiple) { urls[d.key] = [...state.existing[d.key]]; for (const it of state.files[d.key]) { say(`Uploading ${++done} of ${total}…`); urls[d.key].push(await uploadFile(it, d.folder)); } }
+      else if (state.files[d.key]) { say(`Uploading ${++done} of ${total}…`); urls[d.key] = await uploadFile(state.files[d.key], d.folder); }
+      else urls[d.key] = state.existing[d.key];
+    }
+    say("Saving your application…");
+    const payload = {
+      fullName: g("fullName"), mobileNumber: state.phone, whatsappNumber: g("whatsappNumber"), email: g("email"),
+      kitchenName: g("kitchenName"), businessName: g("businessName") || g("kitchenName"),
+      addressLine: g("addressLine"), areaLocality: g("areaLocality"), city: g("city"), pincode: g("pincode"),
+      address: [g("addressLine"), g("areaLocality"), g("city"), g("pincode")].join(", "),
+      ...(g("latitude") ? { latitude: +g("latitude"), longitude: +g("longitude") } : {}),
+      foodType: g("foodType"), cuisines: state.chips.cuisines, foodCategories: state.chips.foodCategories,
+      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"), idProofType: g("idProofType"),
+      bankDetails: { accountHolderName: g("accountHolderName"), accountNumber: g("accountNumber"), ifscCode: g("ifscCode").toUpperCase(), bankName: g("bankName"), upiId: g("upiId") },
+      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, idProof: urls.idProof, foodPhotos: urls.foodPhotos || [] },
+      agreedToTerms: true,
+    };
+    const exists = state.server && state.server.chefProfile;
+    try { await api(exists ? "/chefs/me/registration" : "/chefs/register", { method: exists ? "PATCH" : "POST", json: payload }); }
+    catch (e) { if (e.status === 409 && !exists) await api("/chefs/me/registration", { method: "PATCH", json: payload }); else throw e; }
+    for (const d of DOCS.filter((x) => x.via === "document")) {
+      const items = d.multiple ? state.files[d.key] : state.files[d.key] ? [state.files[d.key]] : [];
+      for (const [i, it] of items.entries()) {
+        say(`Uploading ${++done} of ${total}…`);
+        const fd = new FormData(); fd.append("file", it.file); fd.append("type", d.type); fd.append("label", d.multiple ? `${d.title.replace(/s$/, "")} ${state.existing[d.key].length + i + 1}` : d.title);
+        await api("/chefs/documents", { method: "POST", body: fd });
+      }
+    }
+    localStorage.removeItem(draftKey());
+    DOCS.forEach((d) => (state.files[d.key] = d.multiple ? [] : null));
+    state.server = await api("/chefs/me/registration");
+    if (isPaid()) { renderStatus(true); show("status"); } else { renderPay(); show("pay"); }
+  } catch (e) { toast("We could not submit your application. " + e.message + " Your details are still here."); }
+  finally { btn.disabled = false; $("#back").disabled = false; say("Save and pay"); }
+}
+
+/* ================= Payment (Razorpay) ================= */
+const rupees = (paise) => "₹" + (paise / 100).toFixed(2);
+const isPaid = () => !!(state.server && state.server.registration && state.server.registration.registrationFeeStatus === "paid");
+const fee = () => { const r = (state.server && state.server.registration) || {}; return { base: r.registrationFeeBasePaise || 49900, gst: r.registrationFeeGstPaise || 8982, total: r.registrationFeeTotalPaise || 58882 }; };
+function payMsg(msg) { const e = $("#payErr"); e.hidden = !msg; e.textContent = msg || ""; if (msg && $("#pay").hidden) toast(msg); }
+function renderPay() {
+  const r = state.server.registration || {}, f = fee();
+  $("#payKitchen").textContent = r.kitchenName || "Your kitchen";
+  $("#payBase").textContent = rupees(f.base); $("#payGst").textContent = rupees(f.gst); $("#payTotal").textContent = rupees(f.total);
+  $("#payNow").textContent = "Pay " + rupees(f.total); payMsg("");
+}
+function loadCheckout() {
+  return new Promise((ok, fail) => {
+    if (window.Razorpay) return ok();
+    const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok;
+    s.onerror = () => { s.remove(); fail(new Error("Could not open the Razorpay payment window. Check your internet connection and try again.")); };
+    document.head.appendChild(s);
+  });
+}
+/* Opens Razorpay Checkout and resolves with its signed response once the payment goes through. */
+function openCheckout(order) {
+  return new Promise((ok, fail) => {
+    const r = state.server.registration || {}; let failure = "";
+    const rz = new Razorpay({
+      key: order.keyId, order_id: order.razorpayOrderId, amount: order.amount, currency: order.currency || "INR",
+      name: "Mani Ruchi", description: "Chef registration fee",
+      prefill: { name: r.fullName || "", contact: "+91" + state.phone, ...(r.email ? { email: r.email } : {}) },
+      notes: { kitchen: r.kitchenName || "" }, theme: { color: "#f2a93b" },
+      handler: ok,
+      modal: { ondismiss: () => fail(new Error(failure ? "The payment failed: " + failure + " No money has been taken for a failed payment. You can try again." : "Payment was not completed. You can try again when you are ready.")) },
+    });
+    rz.on("payment.failed", (res) => { failure = (res.error && res.error.description) || "the bank declined it."; });
+    rz.open();
+  });
+}
+async function showPaid(justPaid) { state.server = await api("/chefs/me/registration"); renderStatus(false, justPaid); show("status"); }
+async function pay(btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "Opening payment…"; payMsg("");
+  try {
+    const order = await api("/payments/chef-registration/razorpay", { method: "POST", json: {} });
+    if (order.alreadyPaid) return await showPaid(false);
+    await loadCheckout();
+    const res = await openCheckout(order);
+    btn.textContent = "Confirming payment…";
+    try {
+      await api("/payments/chef-registration/verify", { method: "POST", json: { razorpay_order_id: res.razorpay_order_id, razorpay_payment_id: res.razorpay_payment_id, razorpay_signature: res.razorpay_signature } });
+    } catch (e) {
+      throw new Error(`Your payment went through at Razorpay (payment ID ${res.razorpay_payment_id}) but we could not confirm it yet. Please do not pay again. Wait a minute and press “Check status again”, or call us with this payment ID.`);
+    }
+    await showPaid(true);
+  } catch (e) {
+    const off = /not configured/i.test(e.message);
+    payMsg(off ? "Online payment is not switched on yet. Please try again later or call us." + (IS_LOCAL ? " (For the developer: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the backend .env file and restart the backend.)" : "") : e.message);
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+$("#payNow").onclick = (e) => pay(e.currentTarget);
+$("#stPay").onclick = (e) => pay(e.currentTarget);
+$("#payLater").onclick = () => { renderStatus(); show("status"); };
+
+/* ================= Status ================= */
+function renderStatus(justSent, justPaid) {
+  const s = state.server, r = s.registration || {}, st = s.effectiveStatus, p = s.chefProfile || {};
+  const paid = isPaid();
+  const map = {
+    under_verification: ["wait", "Under review", justPaid ? "Payment <em>received</em>" : justSent ? "Application <em>received</em>" : paid ? "We are <em>checking</em> your application" : "Your fee is <em>not paid</em> yet",
+      paid ? (justPaid ? "Thank you. Your registration fee is paid and your application is with our team. " : "Our team is checking your details and documents. ") + "Sign in here with the same mobile number at any time to see where it stands."
+           : "Your details and documents are saved. Pay the registration fee below to complete your application."],
+    approved: ["ok", "Approved", "Welcome to <em>Mani Ruchi</em>", "Your kitchen is approved" + (r.chefCode ? " (Chef ID " + r.chefCode + ")" : "") + ". Our team will give you a password. Sign in to the Mani Ruchi Chef app with this mobile number and that password, then choose your own password. Your Chef ID is only a reference for our team; it is not used to sign in."],
+    rejected: ["no", "Needs changes", "Your application needs <em>changes</em>", "Our team could not approve the application as it stands. Read the note below, correct the details and send it again."],
+    suspended: ["no", "On hold", "Your account is <em>on hold</em>", "Please call us so we can help."],
+  }[st] || ["wait", st, "Your application", ""];
+  $("#stPill").className = "pillstat " + map[0]; $("#stPill").textContent = map[1]; $("#stTitle").innerHTML = map[2]; $("#stLede").textContent = map[3];
+  const reason = $("#stReason"); reason.hidden = !(st === "rejected" && r.rejectionReason);
+  reason.innerHTML = `<span class="mono" style="color:var(--bad)">Note from the team</span><p style="margin-top:.4rem">${esc(r.rejectionReason)}</p>`;
+  $("#stKitchen").textContent = r.kitchenName || p.businessName || "Your kitchen";
+  const when = (d, time) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", ...(time ? { hour: "numeric", minute: "2-digit" } : {}) });
+  $("#stDate").textContent = r.submittedAt ? "Sent " + when(r.submittedAt) : "";
+  const steps = [["Application sent", true], ["Registration fee paid", paid], ["Documents checked", st === "approved"], ["Kitchen approved", st === "approved"]];
+  const nowAt = ["rejected", "suspended"].includes(st) ? -1 : steps.findIndex(([, d]) => !d);
+  $("#stTimeline").innerHTML = steps.map(([t, d], i) => `<li class="${d ? "done" : i === nowAt ? "now" : ""}">${t}${i === nowAt ? `<small>${i === 1 ? "Waiting for your payment" : "In progress"}</small>` : ""}</li>`).join("");
+  const docs = s.documents || [], have = (t) => docs.filter((d) => d.type === t);
+  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").length], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
+  $("#stDocs").innerHTML = lines.map(([t, n]) => `<li><span class="dot ${n ? "y" : ""}">${n ? "✓" : ""}</span>${t}${n > 1 ? ` (${n})` : ""}</li>`).join("");
+
+  /* Fee still due, or the receipt once it is paid. */
+  const f = fee();
+  $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid; $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
+  const rows = (list) => list.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v, cls]) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd>`).join("");
+  const method = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI" };
+  $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
+  $("#stTxnRows").innerHTML = paid ? rows([
+    ["Transaction ID", r.registrationTransactionId, "txn-id"], ["Razorpay payment ID", r.registrationPaymentId, "txn-id"],
+    ["Paid on", r.registrationPaidAt ? when(r.registrationPaidAt, true) : ""], ["Paid by", method[r.registrationPaymentMethod] || r.registrationPaymentMethod],
+    ["Registration fee", rupees(f.base)], ["GST", rupees(f.gst)], ["Total paid", rupees(f.total), "big"], ["Paid for", "Chef registration, " + (r.kitchenName || "your kitchen")],
+  ]) : "";
+
+  /* What the applicant submitted. */
+  const acct = String(r.accountNumber || ""), list = (v) => (Array.isArray(v) ? v.join(", ") : v);
+  const group = (title, body) => (body ? `<p class="mono" style="color:var(--accent);margin:1.1rem 0 .6rem">${title}</p><dl class="rows">${body}</dl>` : "");
+  $("#stApp").innerHTML =
+    group("About you", rows([["Full name", r.fullName], ["Mobile", "+91 " + state.phone], ["WhatsApp", r.whatsappNumber ? "+91 " + r.whatsappNumber : ""], ["Email", r.email]])) +
+    group("Your kitchen", rows([["Kitchen name", r.kitchenName], ["Address", [r.fullAddress || p.addressLine, r.areaLocality, r.city, r.pincode].filter((x, i, all) => x && (i === 0 || !String(all[0] || "").includes(x))).join(", ")]])) +
+    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["ID proof", r.idProofType], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
+    group("What you cook", rows([["Food type", r.foodType], ["Cuisines", list(r.cuisines)], ["Categories", list(r.foodCategories)], ["Dishes you cook best", r.specialDishes], ["Daily capacity", r.dailyCapacity]]));
+  $("#stEdit").hidden = !["rejected", "under_verification"].includes(st); $("#stEdit").textContent = st === "rejected" ? "Edit and resubmit" : "Edit my details";
+}
+$("#stRefresh").onclick = async (e) => { e.target.disabled = true; try { state.server = await api("/chefs/me/registration"); renderStatus(); } catch (err) { toast(err.message); } finally { e.target.disabled = false; } };
+$("#stPrint").onclick = () => window.print();
+$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.key === "idProof" ? "A government photo ID such as Aadhaar." : d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
+$("#stEdit").onclick = () => { prefillFromServer(); startWizard(); };
+
+/* ================= Wiring ================= */
+$("#next").onclick = () => { if (!validateStep(state.step)) return; state.step === LAST ? submit() : go(state.step + 1); };
+$("#back").onclick = () => go(Math.max(0, state.step - 1));
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) go(+b.dataset.go); });
+form.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.inputMode === "numeric") el.value = el.value.replace(/\D/g, "");
+  if (el.closest(".field.bad")) checkField(el);
+  if (el.id === "bio") $("#bioCount").textContent = el.value.length;
+  if (el.name === "foodType") $("#g-foodType").classList.remove("bad");
+  if (el.id === "agreedToTerms") $("#termsWrap").classList.remove("bad-text");
+  saveDraft();
+});
+form.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.rule && e.target.value) checkField(e.target); });
+form.addEventListener("submit", (e) => e.preventDefault());
+$("#sameWa").onchange = (e) => { const wa = form.elements.whatsappNumber; wa.readOnly = e.target.checked; if (e.target.checked) { wa.value = state.phone; checkField(wa); saveDraft(); } };
+$("#locate").onclick = () => {
+  const out = $("#locText"); if (!navigator.geolocation) { out.textContent = "This browser cannot share location."; return; }
+  out.textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition(
+    (p) => { $("#latitude").value = p.coords.latitude.toFixed(6); $("#longitude").value = p.coords.longitude.toFixed(6); out.textContent = `Location captured (${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}).`; saveDraft(); },
+    () => { out.textContent = "Could not get your location. Allow location access and try again."; }, { enableHighAccuracy: true, timeout: 10000 });
+};
+
+/* Returning visitor with a live session goes straight in. */
+if (session.token) enter().catch(() => { session.token = ""; show("gate"); }); else show("gate");
+</script>
+</body>
+</html>
