@@ -377,8 +377,8 @@ async function pay(btn) {
     }
     await showPaid(true);
   } catch (e) {
-    const off = /not configured/i.test(e.message);
-    payMsg(off ? "Online payment is not switched on yet. Please try again later or call us." + (IS_LOCAL ? " (For the developer: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the backend .env file and restart the backend.)" : "") : e.message);
+    const off = /not configured/i.test(e.message) || e.status >= 500;
+    payMsg(off ? "Online payment is not switched on yet. Please try again later or call us." + (IS_LOCAL ? " (For the developer: check that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the backend .env file are real keys, then restart the backend.)" : "") : e.message);
   } finally { btn.disabled = false; btn.textContent = label; }
 }
 $("#payNow").onclick = (e) => pay(e.currentTarget);
