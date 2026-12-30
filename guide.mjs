@@ -3,6 +3,9 @@
 // Rules change. Read the sources again before launch and every few months, correct the text, then change `checked`.
 // Do not change `checked` without really checking: the page shows this date to visitors.
 
+// The day the guide was first published, for search engines. Do not change it when you update the guide.
+export const published = '2026-12-23';
+
 export const checked = { iso: '2026-12-23', text: '23 December 2026' };
 
 export const sources = {

@@ -37,6 +37,7 @@ Except for the gulab jamun photo, the current photos are licensed stock photos, 
 ## Search engines
 - Each page's title and description are the second and third values passed to `page()` in `build.mjs`. Keep titles under about 60 characters and descriptions under about 155.
 - The structured data (business, website, page, breadcrumbs and menu) is made from `content.mjs`. Prices appear in it when you add them. It describes Mani Ruchi as an organisation, not a restaurant.
+- The Questions page also gives its questions and answers to search engines as structured data, and `llms.txt` is a plain summary of the site for AI tools. Both are made from `content.mjs` in each build, so do not edit `site/llms.txt`. `vercel.json` keeps `llms.txt` itself out of search results.
 - While `preview: true` is set, every page asks search engines not to list it and there is no `sitemap.xml`. Both change by themselves when you set `preview: false`.
 - After launch, add the site to Google Search Console and submit `https://www.maniruchi.com/sitemap.xml`.
 - The home chef guide states FSSAI rules and shows the date they were checked. Read the sources in `guide.mjs` again before launch and every few months. Correct the guide in `build.mjs` and the FSSAI answer in `content.mjs`, then update the date.

@@ -254,10 +254,13 @@ img.lit.now { scale: 1; }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
 .split.top { align-items: start; }
 .split h2 { font-size: clamp(2.25rem, 4.2vw, 4rem); }
+.split p:not([class]) + p:not([class]) { margin-top: 1rem; }
+.wrap > h2 + .steps { margin-top: 3rem; }
 .scene { width: 100%; height: auto; aspect-ratio: 1.1; object-fit: cover; border-radius: .25rem; }
 .lead { font-size: 1.3125rem; line-height: 1.45; margin-block: 1.5rem; }
 .ticks { display: grid; margin-block: 1.5rem 1.75rem; }
 .ticks li { padding-block: .875rem; border-bottom: 1px solid var(--line); }
+.jump { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); column-gap: 4rem; margin-block: 0; }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; counter-reset: s; }
 .steps li { counter-increment: s; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .steps li::before { content: counter(s, decimal-leading-zero); font: italic 300 3rem/1 var(--serif); color: var(--accent); }
