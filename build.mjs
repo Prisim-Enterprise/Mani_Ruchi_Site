@@ -229,12 +229,22 @@ page('index.html', 'Homemade food in Bangalore by home chefs | Mani Ruchi',
 <section class="stage" aria-label="Dishes from our menu"><div class="pin">
 <div class="glow"></div><canvas class="back" aria-hidden="true"></canvas>
 <h1>Homemade food from home chefs in Bangalore</h1>
+<a class="btn joinbtn" href="${portalAddress}">Join as a chef</a>
 ${courses.map(course).join('\n')}
 <canvas class="front" aria-hidden="true"></canvas>
 <div class="badge" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#ring" textLength="284">Homemade ✦ Made with love ✦</textPath></text></svg>${pot}</div>
 <div class="courses" role="group" aria-label="Choose a dish">${courses.map((c, i) => `<button type="button" data-course="${i}"><span>${two(i + 1)}</span> ${esc(dishById(c.dish).name)}</button>`).join('')}</div>
 <p class="cue"><span>Scroll to serve the next dish</span><i></i></p>
 </div></section>
+
+<dialog class="joinpop" aria-labelledby="joinpop-title">
+<button class="joinpop-x" type="button" data-close aria-label="Close"><span aria-hidden="true">×</span></button>
+${pot}
+<p class="eyebrow">For home chefs</p>
+<h2 id="joinpop-title">Love cooking? <em>Join as a chef.</em></h2>
+<p>Cook in your own kitchen, choose your own dishes and timings, and earn from every order. We take care of delivery.</p>
+<div class="joinpop-actions"><a class="btn" href="${portalAddress}">Join as a chef</a><button class="btn outline" type="button" data-close>Maybe later</button></div>
+</dialog>
 
 <section class="ribbons" aria-hidden="true">${marquee(menuNames.filter((_, i) => i % 2 === 0), 'one')}${marquee(menuNames.filter((_, i) => i % 2), 'two')}</section>
 

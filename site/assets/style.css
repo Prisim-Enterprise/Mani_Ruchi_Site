@@ -128,6 +128,8 @@ button { font-family: var(--text); color: inherit; }
 .motion .courses { position: absolute; z-index: 5; right: var(--gutter); top: 24%; display: grid; }
 .courses button { min-height: 2rem; padding: .25rem 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; color: #f7ecda99; cursor: pointer; transition: color .3s, translate .3s var(--ease); }
 .courses button:hover, .courses button[aria-current] { color: var(--accent); translate: -.5rem 0; }
+.stage .joinbtn { margin: 1.25rem var(--gutter) 0; }
+.motion .stage .joinbtn { position: absolute; z-index: 6; right: var(--gutter); top: calc(24% + 15.5rem); margin: 0; }
 .motion .cue { position: absolute; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: 1.25rem; display: flex; align-items: center; gap: 1.25rem; color: var(--soft); }
 .cue span { white-space: nowrap; }
 .cue i { flex: 1; height: 1px; background: linear-gradient(var(--accent), var(--accent)) left / calc(var(--through, 0) * 100%) 100% no-repeat, var(--line); }
@@ -375,6 +377,22 @@ img.lit.now { scale: 1; }
 .legal a[aria-current] { color: var(--accent); }
 .motionlink { justify-self: start; min-height: 2.75rem; padding: 0; border: 0; background: none; font-size: 1rem; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 
+/* ---------- "Join as a chef" message on the home page ---------- */
+.joinpop { width: min(32rem, 100vw - 2rem); max-height: calc(100vh - 2rem); padding: 2.5rem; border: 1px solid var(--accent); border-radius: 1.5rem; background: var(--bg2); color: var(--cream); box-shadow: 0 0 5rem #f2a93b59; overflow-y: auto; overscroll-behavior: contain; }
+.joinpop::backdrop { background: #0b0908cc; backdrop-filter: blur(6px); }
+.joinpop .pot { width: 3rem; margin-bottom: 1rem; }
+.joinpop .eyebrow { margin-bottom: .75rem; }
+.joinpop h2 { font-size: clamp(2rem, 7vw, 2.75rem); }
+.joinpop h2 em { display: block; }
+.joinpop h2 + p { margin-top: 1rem; color: var(--soft); }
+.joinpop-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.joinpop-actions .btn { flex: 1 1 11rem; }
+.joinpop-x { position: absolute; top: .75rem; right: .75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.joinpop-x:hover { color: var(--accent); }
+.motion .joinpop[open] { animation: joinpop .5s var(--ease); }
+@keyframes joinpop { from { opacity: 0; translate: 0 2rem; scale: .94; } }
+@media (max-width: 30em), (max-height: 31.25em) { .joinpop { padding: 1.5rem; } .joinpop .pot { display: none; } }
+
 /* ---------- Arriving on screen. motion.js adds these classes. ---------- */
 .w { display: inline-block; overflow: hidden; overflow: clip; padding: .1em .06em .2em; margin: -.1em -.06em -.2em; vertical-align: top; }
 .w > span { display: inline-block; translate: 0 130%; rotate: 5deg; transform-origin: 0 100%; transition: translate 1s var(--ease) calc(var(--l, 0) * 60ms), rotate 1s var(--ease) calc(var(--l, 0) * 60ms); }
@@ -480,6 +498,13 @@ img.lit.now { scale: 1; }
   .motion .cue { bottom: .5rem; }
   .chips, .desserts .sticky { position: static; }
 }
+
+/* The "Join as a chef" button sits beside the dish number where there is no dish list. */
+@media (max-width: 67.5em) { .motion .stage .joinbtn { top: calc(24% + 8rem); } }
+@media (max-width: 45em), (orientation: portrait), (max-height: 31.25em) {
+  .motion .stage .joinbtn { top: calc(var(--head) + 3.5rem); min-height: 2.75rem; padding: .5rem 1.25rem; font-size: 1rem; }
+}
+@media (max-width: 45em) and (max-height: 47em), (max-height: 31.25em) { .motion .stage .joinbtn { top: calc(var(--head) + .5rem); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

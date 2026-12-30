@@ -14,6 +14,20 @@
     if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); navBtn.focus(); }
   });
 
+  // The "Join as a chef" message on the home page. It opens once per visit, after the loading screen.
+  const pop = $('.joinpop');
+  if (pop?.showModal) {
+    let shown = false;
+    try { shown = sessionStorage.getItem('joinpop') === '1'; } catch {}
+    const open = () => {
+      if (document.documentElement.classList.contains('loading') || nav.classList.contains('open')) return setTimeout(open, 500);
+      pop.showModal();
+      try { sessionStorage.setItem('joinpop', '1'); } catch {}
+    };
+    if (!shown) setTimeout(open, 1500);
+    pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-close]')) pop.close(); });
+  }
+
   const filters = $$('[data-filter]');
   if (!filters.length) return;
   const filter = id => {
