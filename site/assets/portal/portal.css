@@ -64,6 +64,9 @@
   .slip h2 { font-size: clamp(1.75rem, 2.6vw, 2.4rem); margin-bottom: .75rem; }
   .slip > p { color: var(--soft); }
   .hint { margin-top: 1rem; font-size: .95rem; line-height: 1.4; color: var(--soft); }
+  .gbtn { margin-top: 1.5rem; min-height: 44px; color-scheme: light; }
+  .or { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0 0; font-size: .9rem; color: var(--soft); }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line2); }
   .devnote { margin-top: 1rem; padding: .6rem .8rem; border: 1px dashed var(--line2); border-radius: var(--r); font-family: var(--mono); font-size: .75rem; color: var(--soft); }
   .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
   .otp-row input { text-align: center; font: 350 1.6rem/1 var(--serif); padding: .7rem 0; }
@@ -272,6 +275,8 @@
     :root { --bg: #fff; --bg2: #fff; --bg3: #fff; --cream: #111; --soft: #444; --accent: #7a4d00; --good: #1d6b1d; --line: #ccc; --line2: #bbb; }
     body { background: #fff; } header.top, footer.foot, .dock, .toast, .btn, #stFeeBox, #stMark, #stTimeline, #stLede { display: none !important; }
     .card, .receipt { background: #fff !important; box-shadow: none; break-inside: avoid; } .status .wrap { padding: 0; max-width: none; } .status h1 { font-size: 2rem; margin: .5rem 0 1rem; }
+    .status .wrap::before { content: "Mani Ruchi · Chef registration"; display: block; font: .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #444; border-bottom: 1px solid #ccc; padding-bottom: .5rem; margin-bottom: 1rem; }
+    dl.rows { grid-template-columns: 11rem 1fr !important; gap: .3rem 1rem !important; } dl.rows dd { margin-bottom: 0 !important; } .status .card, .status .receipt { padding: 1rem 1.25rem !important; margin-bottom: .75rem !important; }
   }
 
   @media (max-width: 60em) {

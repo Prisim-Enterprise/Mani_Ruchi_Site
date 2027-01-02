@@ -469,7 +469,7 @@ ${pagehead('We could not <em>find</em> that page', 'The link may be old or typed
 {
   const from = new URL('./portal/', import.meta.url);
   const source = readFileSync(new URL('chef-registration.html', from), 'utf8');
-  const portalDesc = 'Apply online to cook with Mani Ruchi in Bangalore. Sign in with your mobile number, fill in your kitchen details and upload your documents.';
+  const portalDesc = 'Apply online to cook with Mani Ruchi in Bangalore. Fill in your kitchen details, upload your documents and pay the registration fee online.';
   const only = tag => {
     const found = [...source.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))];
     if (found.length !== 1) throw new Error(`portal/chef-registration.html must have exactly one <${tag}> block without attributes, but it has ${found.length}`);

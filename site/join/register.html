@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0908">
 <title>Become a home chef | Mani Ruchi</title>
-<meta name="description" content="Apply online to cook with Mani Ruchi in Bangalore. Sign in with your mobile number, fill in your kitchen details and upload your documents.">
+<meta name="description" content="Apply online to cook with Mani Ruchi in Bangalore. Fill in your kitchen details, upload your documents and pay the registration fee online.">
 <link rel="canonical" href="https://www.maniruchi.com/join/register">
 <meta property="og:url" content="https://www.maniruchi.com/join/register">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mani Ruchi">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="Become a home chef | Mani Ruchi">
-<meta property="og:description" content="Apply online to cook with Mani Ruchi in Bangalore. Sign in with your mobile number, fill in your kitchen details and upload your documents.">
+<meta property="og:description" content="Apply online to cook with Mani Ruchi in Bangalore. Fill in your kitchen details, upload your documents and pay the registration fee online.">
 <meta property="og:image" content="https://www.maniruchi.com/assets/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -42,11 +42,26 @@
         <p class="eyebrow">Become a home chef</p>
         <h1>Cook at home. <em>Earn</em> from every order.</h1>
         <p class="lede">Choose your own dishes and timings. You do the cooking, and we take care of delivery. Register here and upload your documents in one sitting.</p>
-        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>7 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
+        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>6 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
       </div>
       <div class="slip" id="signin">
-        <form id="phoneForm" novalidate>
+        <p id="signinWait" class="hint" style="margin-top:0">Loading sign in…</p>
+        <div id="guestBox" hidden>
           <h2>Start your application</h2>
+          <p>No sign-in needed. Fill in the form, upload your documents and pay the registration fee.</p>
+          <button class="btn wide" style="margin-top:1.25rem" id="guestStart" type="button">Open the form</button>
+          <p class="hint">Your application is kept on this phone or computer. Use the same browser to come back to it.</p>
+        </div>
+        <div id="googleBox" hidden>
+          <h2>Start your application</h2>
+          <p>Sign in with your Google account. It keeps your application safe, and you use the same account to come back to it.</p>
+          <div id="googleBtn" class="gbtn"></div>
+          <div class="err" id="googleErr"></div>
+          <p class="hint">Already applied? Sign in with the same Google account to see your status.</p>
+          <p class="or" id="orLine" hidden><span>or use your mobile number</span></p>
+        </div>
+        <form id="phoneForm" novalidate hidden>
+          <h2 id="phoneTitle">Start your application</h2>
           <p>Enter your mobile number. We will send a 6-digit code to confirm it is yours.</p>
           <div class="field" style="margin-top:1.25rem"><label for="loginMobile">Mobile number</label>
             <div class="prefix"><span>+91</span><input id="loginMobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
@@ -96,9 +111,10 @@
       <p class="sub">These details are used to verify your identity and to contact you about your application.</p>
       <div class="card"><div class="grid">
         <div class="field full"><label for="fullName">Full name<span class="req">*</span></label>
-          <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your ID proof" data-rule="required"><div class="err">Enter your full name.</div></div>
-        <div class="field"><label for="mobileNumber">Mobile number</label>
-          <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" readonly></div><div class="help">Confirmed by code.</div></div>
+          <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your Aadhaar card" data-rule="required"><div class="err">Enter your full name.</div></div>
+        <div class="field"><label for="mobileNumber">Mobile number<span class="req" id="mobileReq" hidden>*</span></label>
+          <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number" readonly></div>
+          <div class="err">Enter a valid 10-digit mobile number.</div><div class="help" id="mobileHelp">Confirmed by code.</div></div>
         <div class="field"><label for="whatsappNumber">WhatsApp number<span class="req">*</span></label>
           <div class="prefix"><span>+91</span><input id="whatsappNumber" name="whatsappNumber" inputmode="numeric" maxlength="10" placeholder="10-digit number" data-rule="mobile"></div>
           <div class="err">Enter a valid 10-digit WhatsApp number.</div>
@@ -135,13 +151,10 @@
       <h2>Licence and <em>bank</em> details</h2>
       <p class="sub">Anyone who makes food to sell must register with FSSAI or hold a licence. Your bank details are used only to pay your earnings.</p>
       <div class="card">
-        <h3>Food licence and identity</h3><p class="card-sub">You will upload copies of these in the documents step.</p>
+        <h3>Food licence</h3><p class="card-sub">You will upload the certificate, your Aadhaar card and your PAN card in the documents step.</p>
         <div class="grid">
-          <div class="field"><label for="fssaiNumber">FSSAI number<span class="req">*</span></label>
+          <div class="field full"><label for="fssaiNumber">FSSAI number<span class="req">*</span></label>
             <input id="fssaiNumber" name="fssaiNumber" inputmode="numeric" maxlength="14" placeholder="14 digits" data-rule="fssai"><div class="err">The FSSAI number must be 14 digits.</div></div>
-          <div class="field"><label for="idProofType">ID proof type<span class="req">*</span></label>
-            <select id="idProofType" name="idProofType" data-rule="required"><option value="">Select</option><option>Aadhaar Card</option><option>PAN Card</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option></select>
-            <div class="err">Choose the ID you will upload.</div></div>
         </div>
       </div>
       <div class="card">
@@ -239,6 +252,7 @@
   <div style="display:flex;gap:.75rem;flex-wrap:wrap">
     <button class="btn" id="stEdit" type="button" hidden>Edit and resubmit</button>
     <button class="btn outline" id="stRefresh" type="button">Check status again</button>
+    <button class="btn" id="stInvoice" type="button" hidden>Download invoice</button>
     <button class="btn outline" id="stPrint" type="button" hidden>Print receipt</button>
   </div>
 </div></main>

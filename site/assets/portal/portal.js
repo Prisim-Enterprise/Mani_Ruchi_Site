@@ -4,7 +4,7 @@
    backend. On maniruchi.com (it is served at www.maniruchi.com/join/register)
    it talks to api.maniruchi.com. Anywhere else it expects the API on the
    same site under /api.
-   Calls used: /auth/otp/request, /auth/otp/verify, /auth/refresh,
+   Calls used: /auth/applicant/sign-in-methods, /auth/applicant/start, /auth/google/applicant, /auth/otp/request, /auth/otp/verify, /auth/refresh,
    /chefs/me/registration, /chefs/register, /chefs/documents, /uploads,
    /payments/chef-registration/razorpay, /payments/chef-registration/verify.
 ------------------------------------------------------------------- */
@@ -14,7 +14,7 @@ const API = IS_LOCAL ? "http://localhost:3000/api" : ON_MANIRUCHI ? "https://api
 
 const STEPS = [
   { label: "About you", hint: "Name and contact" }, { label: "Your kitchen", hint: "Name and address" },
-  { label: "Licence and bank", hint: "FSSAI, ID, payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
+  { label: "Licence and bank", hint: "FSSAI and payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
   { label: "Documents", hint: "Proofs and photos" }, { label: "Payment", hint: "Registration fee" }, { label: "Review", hint: "Application and receipt" },
 ];
 const LAST = 4; /* last step of the form; payment and review follow on their own pages */
@@ -38,19 +38,22 @@ const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const DOCS = [
   { key: "profilePhoto", title: "Your photo", desc: "A clear, recent photo of your face.", icon: "user", required: true, images: true, via: "register", folder: "chefs" },
   { key: "fssaiCertificate", title: "FSSAI certificate", desc: "Registration or licence certificate.", icon: "shield", required: true, via: "register", folder: "documents", type: "fssai_license" },
-  { key: "idProof", title: "ID proof", desc: "The ID you selected in step 3.", icon: "card", required: true, via: "register", folder: "documents", type: "id_proof" },
-  { key: "addressProof", title: "Address proof", desc: "Electricity bill, rental agreement or Aadhaar.", icon: "home", required: false, via: "document", type: "address_proof" },
+  { key: "aadhaarCard", title: "Aadhaar card", desc: "Front and back in one photo or PDF.", icon: "card", required: true, via: "document", type: "id_proof", label: "KYC: Aadhaar card" },
+  { key: "panCard", title: "PAN card", desc: "A clear copy of your PAN card.", icon: "card", required: true, via: "document", type: "id_proof", label: "KYC: PAN card" },
+  { key: "addressProof", title: "Address proof", desc: "Electricity bill or rental agreement.", icon: "home", required: false, via: "document", type: "address_proof" },
   { key: "bankProof", title: "Bank proof", desc: "Cancelled cheque or first page of passbook.", icon: "bank", required: true, via: "document", type: "bank_proof" },
   { key: "kitchenPhotos", title: "Kitchen photos", desc: "Cooking area, storage and washing area. Up to 5 photos.", icon: "camera", required: true, images: true, multiple: 5, via: "document", type: "kitchen_photo" },
   { key: "foodPhotos", title: "Food photos", desc: "Dishes you have cooked. Up to 10 photos.", icon: "pot", required: false, images: true, multiple: 10, via: "register", folder: "food" },
 ];
+/* Aadhaar and PAN are stored as "id_proof" documents and told apart by their "KYC:" label. */
+const isAadhaar = (d) => d.type === "id_proof" && d.label === "KYC: Aadhaar card", isPan = (d) => d.type === "id_proof" && d.label === "KYC: PAN card";
 const MAX_BYTES = 5 * 1024 * 1024, IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const form = $("#form");
-const state = { step: 0, reached: 0, phone: "", chips: { cuisines: [], foodCategories: [] }, files: {}, existing: {}, server: null };
+const state = { step: 0, reached: 0, phone: "", google: null, guest: false, chips: { cuisines: [], foodCategories: [] }, files: {}, existing: {}, server: null };
 DOCS.forEach((d) => { state.files[d.key] = d.multiple ? [] : null; state.existing[d.key] = d.multiple ? [] : null; });
 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 7000); }
@@ -58,15 +61,20 @@ function show(view) { ["gate", "wizard", "pay", "status"].forEach((v) => ($("#" 
 
 /* ================= API ================= */
 const session = { get token() { return sessionStorage.getItem("mr_token") || ""; }, set token(v) { v ? sessionStorage.setItem("mr_token", v) : sessionStorage.removeItem("mr_token"); } };
+/* The portal keeps its own sign-in cookie ("as=applicant"), separate from the admin portal's, so the two never replace each other in one browser.
+   Only the mobile-code sign-in on a server that predates this falls back to the shared cookie. */
+async function refreshSession() {
+  const ask = async (q) => { const r = await fetch(API + "/auth/refresh" + q, { method: "POST", credentials: "include" }).catch(() => null); const b = r && r.ok ? await r.json().catch(() => null) : null; return (b && b.accessToken) || ""; };
+  return (await ask("?as=applicant")) || (!signIn.guest && !state.google ? await ask("") : "");
+}
 async function api(path, opts = {}, retry = true) {
   const headers = { ...(opts.json ? { "Content-Type": "application/json" } : {}), ...(session.token ? { Authorization: "Bearer " + session.token } : {}) };
   let res;
   try { res = await fetch(API + path, { method: opts.method || "GET", headers, credentials: "include", body: opts.json ? JSON.stringify(opts.json) : opts.body }); }
   catch (e) { throw new Error("Cannot reach the server. Check your connection and try again."); }
   if (res.status === 401 && retry && session.token && !path.startsWith("/auth/")) {
-    const r = await fetch(API + "/auth/refresh", { method: "POST", credentials: "include" }).catch(() => null);
-    const body = r && r.ok ? await r.json().catch(() => null) : null;
-    if (body && body.accessToken) { session.token = body.accessToken; return api(path, opts, false); }
+    const fresh = await refreshSession();
+    if (fresh) { session.token = fresh; return api(path, opts, false); }
     signOut(); throw new Error("Your session has ended. Please sign in again.");
   }
   const body = await res.json().catch(() => ({}));
@@ -110,33 +118,98 @@ $("#otpForm").addEventListener("submit", async (e) => {
   if (code.length !== 6) { fieldErr("#otpErr", "Enter all 6 digits."); return; }
   fieldErr("#otpErr", ""); const btn = $("#verifyOtp"); btn.disabled = true;
   try {
-    /* The backend only lets approved chefs sign in with the chef role, so a new applicant is confirmed as a basic account first. */
-    const out = await api("/auth/otp/verify", { method: "POST", json: { mobile: state.phone, code, role: "customer" } });
+    const verify = (extra) => api("/auth/otp/verify", { method: "POST", json: { mobile: state.phone, code, ...extra } });
+    /* Sign in as a chef applicant. A server that has not been updated yet rejects the "applicant" field before it looks at the code,
+       so the same code can be sent again the old way (as a basic account). */
+    const out = await verify({ role: "chef", applicant: true }).catch((err) => {
+      if (err.status === 400 && /applicant/i.test(err.message)) return verify({ role: "customer" });
+      throw err;
+    });
     session.token = out.accessToken; sessionStorage.setItem("mr_phone", state.phone);
     await enter();
   } catch (err) { fieldErr("#otpErr", err.message); } finally { btn.disabled = false; }
 });
 function signOut() {
-  api("/auth/logout", { method: "POST" }, false).catch(() => {});
-  session.token = ""; sessionStorage.removeItem("mr_phone"); $("#who").hidden = true; $("#callLink").hidden = false;
-  $("#otpForm").hidden = true; $("#phoneForm").hidden = false; show("gate");
+  api("/auth/logout?as=applicant", { method: "POST" }, false).catch(() => {});
+  session.token = ""; sessionStorage.removeItem("mr_phone"); sessionStorage.removeItem("mr_google"); state.google = null; state.phone = "";
+  try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* Google sign-in not loaded */ }
+  $("#who").hidden = true; $("#callLink").hidden = false;
+  $("#otpForm").hidden = true; $("#phoneForm").hidden = !signIn.otp || signIn.guest; state.guest = false; show("gate");
+}
+
+/* Which sign-in choices to show comes from the server: Google when a client ID is set there, the mobile code unless it is switched off.
+   A server that has not been updated yet does not answer, and the mobile code is shown as before. */
+const signIn = { otp: true, google: null, guest: false };
+async function setupSignIn() {
+  try { const m = await api("/auth/applicant/sign-in-methods"); signIn.google = (m.google && m.google.clientId) || null; signIn.guest = m.guest === true; signIn.otp = m.otp !== false || (!signIn.google && !signIn.guest); } catch (e) { /* keep the mobile code */ }
+  $("#signinWait").hidden = true;
+  /* No sign-in at all: the form opens straight away and nothing else is offered. */
+  if (signIn.guest) { $("#guestBox").hidden = false; $("#phoneForm").hidden = true; return; }
+  $("#phoneForm").hidden = !signIn.otp;
+  if (!signIn.google) return;
+  $("#googleBox").hidden = false; $("#orLine").hidden = !signIn.otp; if (signIn.otp) { $("#phoneTitle").hidden = true; $("#phoneForm").style.marginTop = "1.25rem"; }
+  const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onerror = () => fieldErr("#googleErr", "Google sign-in could not load. Check your connection, or switch off any ad blocker, and reload this page.");
+  sc.onload = () => {
+    window.google.accounts.id.initialize({ client_id: signIn.google, callback: onGoogle, auto_select: false, ux_mode: "popup" });
+    window.google.accounts.id.renderButton($("#googleBtn"), { type: "standard", theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(360, $("#googleBtn").clientWidth || 320) });
+  };
+  document.head.appendChild(sc);
+}
+/* No sign-in: show the empty form now. The server is asked for a session only when the form is sent (see ensureSession),
+   so a visitor who only looks at the page creates nothing. */
+function setMobileTyped(typed) {
+  const mob = form.elements.mobileNumber; mob.readOnly = !typed; if (typed) mob.dataset.rule = "mobile"; else delete mob.dataset.rule;
+  $("#mobileReq").hidden = !typed; $("#mobileHelp").textContent = typed ? "We will call this number to confirm it before approval." : "Confirmed by code.";
+}
+function openGuestForm() {
+  state.guest = true; state.server = null; state.phone = ""; $("#who").hidden = true; $("#callLink").hidden = false;
+  setMobileTyped(true); loadDraft();
+  const mob = form.elements.mobileNumber; state.phone = /^[6-9]\d{9}$/.test(mob.value) ? mob.value : ""; mob.value = state.phone;
+  startWizard();
+}
+$("#guestStart").onclick = openGuestForm;
+async function ensureSession() {
+  if (session.token || !state.guest) return;
+  const out = await api("/auth/applicant/start", { method: "POST" });
+  session.token = out.accessToken;
+}
+async function onGoogle(resp) {
+  fieldErr("#googleErr", "");
+  try {
+    const out = await api("/auth/google/applicant", { method: "POST", json: { idToken: resp.credential } });
+    session.token = out.accessToken; sessionStorage.removeItem("mr_phone");
+    sessionStorage.setItem("mr_google", JSON.stringify({ id: out.user.id, email: out.user.email, name: out.user.name || "" }));
+    await enter();
+  } catch (err) { session.token = ""; fieldErr("#googleErr", err.message); }
 }
 $("#logout").onclick = signOut;
 
 /* After sign in: load any existing application, then show the form or the status. */
 async function enter() {
-  state.phone = sessionStorage.getItem("mr_phone") || state.phone;
+  try { state.google = JSON.parse(sessionStorage.getItem("mr_google") || "null"); } catch (e) { state.google = null; }
+  const g = state.google;
+  state.phone = g ? "" : sessionStorage.getItem("mr_phone") || state.phone;
   const data = await api("/chefs/me/registration");
-  state.server = data; state.phone = (data.user && data.user.phone) || state.phone;
-  $("#whoPhone").textContent = "+91 " + state.phone; $("#who").hidden = false; $("#callLink").hidden = true;
-  form.elements.mobileNumber.value = state.phone;
+  state.server = data; state.phone = (data.user && data.user.phone) || (g && data.registration && data.registration.mobileNumber) || state.phone;
+  /* A session with no proven phone and no Google account is a no-sign-in application. It has no "Sign out": that would lose it. */
+  state.guest = !g && !(data.user && data.user.phone);
+  if (state.guest) state.phone = (data.registration && data.registration.mobileNumber) || "";
+  $("#whoPhone").textContent = g ? g.email : "+91 " + state.phone; $("#who").hidden = state.guest; $("#callLink").hidden = !state.guest;
+  /* A mobile number proved by a code is fixed. After Google sign-in the applicant types it, and the team confirms it by phone. */
+  const mob = form.elements.mobileNumber, typed = (!!g || state.guest) && !(data.user && data.user.phone) && data.effectiveStatus !== "approved";
+  mob.value = state.phone; setMobileTyped(typed);
   if (data.effectiveStatus === "under_verification" && !isPaid()) { renderPay(); show("pay"); }
   else if (["under_verification", "approved", "rejected", "suspended"].includes(data.effectiveStatus)) { renderStatus(); show("status"); }
-  else { loadDraft(); prefillFromServer(); startWizard(); }
+  else {
+    loadDraft(); prefillFromServer();
+    if (g || state.guest) { if (!state.phone) state.phone = /^[6-9]\d{9}$/.test(mob.value) ? mob.value : ""; mob.value = state.phone; if (g) { if (!form.elements.fullName.value) setField("fullName", g.name); if (!form.elements.email.value) setField("email", g.email); } }
+    startWizard();
+  }
 }
 
 /* ================= Draft and prefill ================= */
-const draftKey = () => "mr_chef_draft_" + state.phone;
+const draftKey = () => "mr_chef_draft_" + (state.google ? "g_" + state.google.id : state.guest ? "guest" : state.phone);
 function saveDraft() {
   const data = Object.fromEntries(new FormData(form).entries()); delete data.accountNumber; delete data.accountNumber2;
   localStorage.setItem(draftKey(), JSON.stringify({ data, chips: state.chips }));
@@ -147,20 +220,21 @@ function setField(k, v) {
 }
 function loadDraft() {
   try { const d = JSON.parse(localStorage.getItem(draftKey()) || "null"); if (!d) return;
-    Object.entries(d.data || {}).forEach(([k, v]) => k !== "mobileNumber" && setField(k, v)); Object.assign(state.chips, d.chips || {}); } catch (e) { /* ignore a damaged draft */ }
+    Object.entries(d.data || {}).forEach(([k, v]) => (k !== "mobileNumber" || state.google || state.guest) && setField(k, v)); Object.assign(state.chips, d.chips || {}); } catch (e) { /* ignore a damaged draft */ }
 }
 function prefillFromServer() {
   const r = state.server && state.server.registration; if (!r) return;
-  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "idProofType", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
+  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
   setField("addressLine", (state.server.chefProfile && state.server.chefProfile.addressLine) || r.fullAddress);
   setField("accountNumber", r.accountNumber); setField("accountNumber2", r.accountNumber);
   setField("latitude", r.latitude); setField("longitude", r.longitude);
   if (Array.isArray(r.cuisines) && r.cuisines.length) state.chips.cuisines = r.cuisines.slice(0, 3);
   if (Array.isArray(r.foodCategories) && r.foodCategories.length) state.chips.foodCategories = r.foodCategories;
   /* Remember what the server already holds, so nothing has to be uploaded twice. */
-  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null; state.existing.idProof = r.idProof || null;
+  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null;
   state.existing.foodPhotos = Array.isArray(r.foodPhotos) ? r.foodPhotos : [];
   const docs = state.server.documents || [];
+  state.existing.aadhaarCard = docs.some(isAadhaar) || null; state.existing.panCard = docs.some(isPan) || null;
   state.existing.addressProof = docs.some((d) => d.type === "address_proof") || null;
   state.existing.bankProof = docs.some((d) => d.type === "bank_proof") || null;
   state.existing.kitchenPhotos = docs.filter((d) => d.type === "kitchen_photo" && !/^Food Photo/i.test(d.label || ""));
@@ -282,6 +356,7 @@ async function uploadFile(item, folder) { const fd = new FormData(); fd.append("
 async function submit() {
   const btn = $("#next"), say = (t) => (btn.textContent = t); btn.disabled = true; $("#back").disabled = true;
   try {
+    await ensureSession();
     const g = (k) => form.elements[k].value.trim(), urls = {};
     const viaRegister = DOCS.filter((d) => d.via === "register"); let done = 0;
     const total = DOCS.reduce((n, d) => n + (d.multiple ? state.files[d.key].length : state.files[d.key] ? 1 : 0), 0);
@@ -298,9 +373,9 @@ async function submit() {
       address: [g("addressLine"), g("areaLocality"), g("city"), g("pincode")].join(", "),
       ...(g("latitude") ? { latitude: +g("latitude"), longitude: +g("longitude") } : {}),
       foodType: g("foodType"), cuisines: state.chips.cuisines, foodCategories: state.chips.foodCategories,
-      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"), idProofType: g("idProofType"),
+      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"),
       bankDetails: { accountHolderName: g("accountHolderName"), accountNumber: g("accountNumber"), ifscCode: g("ifscCode").toUpperCase(), bankName: g("bankName"), upiId: g("upiId") },
-      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, idProof: urls.idProof, foodPhotos: urls.foodPhotos || [] },
+      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, foodPhotos: urls.foodPhotos || [] },
       agreedToTerms: true,
     };
     const exists = state.server && state.server.chefProfile;
@@ -310,7 +385,7 @@ async function submit() {
       const items = d.multiple ? state.files[d.key] : state.files[d.key] ? [state.files[d.key]] : [];
       for (const [i, it] of items.entries()) {
         say(`Uploading ${++done} of ${total}…`);
-        const fd = new FormData(); fd.append("file", it.file); fd.append("type", d.type); fd.append("label", d.multiple ? `${d.title.replace(/s$/, "")} ${state.existing[d.key].length + i + 1}` : d.title);
+        const fd = new FormData(); fd.append("file", it.file); fd.append("type", d.type); fd.append("label", d.multiple ? `${d.title.replace(/s$/, "")} ${state.existing[d.key].length + i + 1}` : d.label || d.title);
         await api("/chefs/documents", { method: "POST", body: fd });
       }
     }
@@ -373,8 +448,8 @@ async function pay(btn) {
     }
     await showPaid(true);
   } catch (e) {
-    const off = /not configured/i.test(e.message);
-    payMsg(off ? "Online payment is not switched on yet. Please try again later or call us." + (IS_LOCAL ? " (For the developer: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the backend .env file and restart the backend.)" : "") : e.message);
+    const off = /not configured/i.test(e.message) || e.status >= 500;
+    payMsg(off ? "Online payment is not switched on yet. Please try again later or call us." + (IS_LOCAL ? " (For the developer: check that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the backend .env file are real keys, then restart the backend.)" : "") : e.message);
   } finally { btn.disabled = false; btn.textContent = label; }
 }
 $("#payNow").onclick = (e) => pay(e.currentTarget);
@@ -403,15 +478,15 @@ function renderStatus(justSent, justPaid) {
   const nowAt = ["rejected", "suspended"].includes(st) ? -1 : steps.findIndex(([, d]) => !d);
   $("#stTimeline").innerHTML = steps.map(([t, d], i) => `<li class="${d ? "done" : i === nowAt ? "now" : ""}">${t}${i === nowAt ? `<small>${i === 1 ? "Waiting for your payment" : "In progress"}</small>` : ""}</li>`).join("");
   const docs = s.documents || [], have = (t) => docs.filter((d) => d.type === t);
-  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").length], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
+  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["Aadhaar card", docs.filter(isAadhaar).length ? 1 : 0], ["PAN card", docs.filter(isPan).length ? 1 : 0], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
   $("#stDocs").innerHTML = lines.map(([t, n]) => `<li><span class="dot ${n ? "y" : ""}">${n ? "✓" : ""}</span>${t}${n > 1 ? ` (${n})` : ""}</li>`).join("");
 
   /* Fee still due, or the receipt once it is paid. */
   const f = fee();
-  $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid; $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
+  $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid || ["rejected", "suspended"].includes(st); /* a rejected application is corrected and sent again before any fee is asked for */ $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
   const rows = (list) => list.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v, cls]) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd>`).join("");
   const method = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI" };
-  $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
+  $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stInvoice").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
   $("#stTxnRows").innerHTML = paid ? rows([
     ["Transaction ID", r.registrationTransactionId, "txn-id"], ["Razorpay payment ID", r.registrationPaymentId, "txn-id"],
     ["Paid on", r.registrationPaidAt ? when(r.registrationPaidAt, true) : ""], ["Paid by", method[r.registrationPaymentMethod] || r.registrationPaymentMethod],
@@ -424,13 +499,80 @@ function renderStatus(justSent, justPaid) {
   $("#stApp").innerHTML =
     group("About you", rows([["Full name", r.fullName], ["Mobile", "+91 " + state.phone], ["WhatsApp", r.whatsappNumber ? "+91 " + r.whatsappNumber : ""], ["Email", r.email]])) +
     group("Your kitchen", rows([["Kitchen name", r.kitchenName], ["Address", [r.fullAddress || p.addressLine, r.areaLocality, r.city, r.pincode].filter((x, i, all) => x && (i === 0 || !String(all[0] || "").includes(x))).join(", ")]])) +
-    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["ID proof", r.idProofType], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
+    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
     group("What you cook", rows([["Food type", r.foodType], ["Cuisines", list(r.cuisines)], ["Categories", list(r.foodCategories)], ["Dishes you cook best", r.specialDishes], ["Daily capacity", r.dailyCapacity]]));
   $("#stEdit").hidden = !["rejected", "under_verification"].includes(st); $("#stEdit").textContent = st === "rejected" ? "Edit and resubmit" : "Edit my details";
 }
 $("#stRefresh").onclick = async (e) => { e.target.disabled = true; try { state.server = await api("/chefs/me/registration"); renderStatus(); } catch (err) { toast(err.message); } finally { e.target.disabled = false; } };
 $("#stPrint").onclick = () => window.print();
-$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.key === "idProof" ? "A government photo ID such as Aadhaar." : d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
+/* ================= Tax invoice ================= */
+/* The server issues the invoice number and all figures; this only lays them out and saves a PDF. */
+const PDF_LIB = { src: "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js", integrity: "sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" };
+const inr = (paise) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function invoiceHtml(v) {
+  const G = "#1f4d36", O = "#d98a2b", C = "#faf5e9", INK = "#1b231f", MUTE = "#6f7873", LINE = "#e8e3d5", s = v.supplier, b = v.billTo;
+  const sans = `'Anek Latin',Arial,Helvetica,sans-serif`, serif = `'Fraunces',Georgia,serif`, mono = `'DM Mono',Consolas,monospace`;
+  const cap = `font:600 10px ${sans};letter-spacing:1.4px;text-transform:uppercase;color:${MUTE}`;
+  const row = (k, val) => `<tr><td style="padding:2px 12px 2px 0;color:${MUTE};white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:2px 0;vertical-align:top">${esc(val)}</td></tr>`;
+  const party = (title, name, lines) => `<td style="width:50%;vertical-align:top;padding:0"><div style="${cap};margin-bottom:8px">${title}</div><div style="font:600 16px ${sans};margin-bottom:6px">${esc(name)}</div><table style="border-collapse:collapse;font:400 12px ${sans};line-height:1.45">${lines.map(([k, val]) => row(k, val)).join("")}</table></td>`;
+  const fact = (k, val, m) => `<td style="padding:14px 16px;vertical-align:top"><div style="${cap};margin-bottom:5px">${esc(k)}</div><div style="font:500 ${m ? `12px ${mono}` : `13.5px ${sans}`}">${esc(val)}</div></td>`;
+  const th = (t, extra = "") => `<th style="padding:0 10px 9px;border-bottom:1.5px solid ${INK};${cap};text-align:left;${extra}">${t}</th>`;
+  const td = (t, extra = "") => `<td style="padding:14px 10px;border-bottom:1px solid ${LINE};font:400 13px ${sans};vertical-align:top;${extra}">${t}</td>`;
+  const sum = (label, paise) => `<tr><td style="padding:6px 0;font:400 13px ${sans};color:${MUTE}">${esc(label)}</td><td style="padding:6px 0;font:500 13.5px ${sans};font-variant-numeric:tabular-nums;text-align:right">${inr(paise)}</td></tr>`;
+  return `<div style="width:794px;height:1120px;overflow:hidden;box-sizing:border-box;background:#fff;color:${INK};font-family:${sans};line-height:1.35;position:relative">
+    <div style="height:8px;background:linear-gradient(90deg,${G} 0%,${G} 62%,${O} 62%,${O} 100%)"></div>
+    <div style="padding:40px 56px 0">
+      <table style="width:100%;border-collapse:collapse"><tr>
+        <td style="width:84px;vertical-align:middle;padding:0"><div style="width:68px;height:68px;border-radius:16px;background:#0d0d0d;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${esc($(".logo img").src)}" alt="" style="width:60px;height:60px;object-fit:contain"></div></td>
+        <td style="vertical-align:middle;padding:0"><div style="font:600 27px ${serif};color:${G};letter-spacing:-.2px">Mani Ruchi</div><div style="font:400 11.5px ${sans};color:${MUTE};margin-top:1px">Freshly Prepared &middot; Healthy &amp; Tasty &middot; 100% Homemade</div></td>
+        <td style="vertical-align:middle;text-align:right;padding:0"><div style="${cap};color:${O}">Tax Invoice</div><div style="font:600 22px ${sans};font-variant-numeric:tabular-nums;margin:3px 0 7px;letter-spacing:.2px">${esc(v.invoiceNumber)}</div>
+          <span style="display:inline-block;padding:4px 12px 3px;border-radius:999px;background:#e3f1e7;color:${G};font:600 10.5px ${sans};letter-spacing:1.2px">${esc(v.paymentStatus)}</span></td></tr></table>
+      <div style="border-top:1px solid ${LINE};margin:26px 0 24px"></div>
+      <table style="width:100%;border-collapse:collapse"><tr>
+        ${party("From", s.legalName, [["Trade name", s.tradeName], ["Address", s.address], ["GSTIN", s.gstin], ["State", s.state], ...(s.contact ? [["Contact", s.contact]] : [])])}
+        ${party("Billed to", b.name, [["Chef ID", b.chefId || "To be assigned on approval"], ["Address", b.address || "-"], ["State", b.state || "-"], ["GSTIN", b.gstin], ["Mobile", b.mobile || "-"]]).replace('padding:0">', 'padding:0 0 0 28px">')}</tr></table>
+      <table style="width:100%;border-collapse:separate;border-spacing:0;background:${C};border-radius:14px;margin-top:26px"><tr>
+        ${fact("Invoice date", v.invoiceDate)}${fact("Place of supply", v.placeOfSupply)}${fact("Payment reference", v.paymentReference || "-", true)}${fact("Reverse charge", v.reverseCharge)}</tr></table>
+      <table style="width:100%;border-collapse:collapse;margin-top:32px"><tr>${th("#", "width:22px")}${th("Description of service")}${th("SAC", "width:66px")}${th("Qty", "width:38px;text-align:right")}${th("Rate (₹)", "width:88px;text-align:right")}${th("Taxable value (₹)", "width:128px;text-align:right")}</tr>
+        ${v.items.map((it, i) => `<tr>${td(i + 1, `color:${MUTE}`)}${td(`<b style="font-weight:600">${esc(it.description)}</b>`)}${td(esc(it.sac) || "—", `font-family:${mono};font-size:12px`)}${td(it.quantity, "text-align:right")}${td(inr(it.ratePaise), `text-align:right;font-variant-numeric:tabular-nums`)}${td(inr(it.taxableValuePaise), `text-align:right;font-variant-numeric:tabular-nums`)}</tr>`).join("")}</table>
+      <table style="width:100%;border-collapse:collapse;margin-top:22px"><tr>
+        <td style="vertical-align:top;padding:6px 40px 0 0"><div style="${cap};margin-bottom:6px">Amount in words</div><div style="font:400 13px ${sans};line-height:1.5">${esc(v.amountInWords)}.</div></td>
+        <td style="width:300px;vertical-align:top;padding:0"><table style="width:100%;border-collapse:collapse">${sum("Taxable value", v.taxableValuePaise)}${v.taxes.map((t) => sum(t.label, t.paise)).join("")}${sum("Round off", v.roundOffPaise)}</table>
+          <table style="width:100%;border-collapse:separate;border-spacing:0;background:${G};border-radius:12px;margin-top:10px"><tr><td style="padding:14px 16px;font:600 10.5px ${sans};letter-spacing:1.3px;text-transform:uppercase;color:#cfe3d6">Total invoice value</td><td style="padding:14px 16px;font:600 21px ${sans};font-variant-numeric:tabular-nums;color:#fff;text-align:right;white-space:nowrap">₹ ${inr(v.totalPaise)}</td></tr></table></td></tr></table>
+    </div>
+    <div style="position:absolute;left:56px;right:56px;bottom:34px">
+      <table style="width:100%;border-collapse:collapse;border-top:1px solid ${LINE}"><tr>
+        <td style="padding:18px 30px 0 0;vertical-align:top"><div style="${cap};margin-bottom:7px">Notes</div><div style="font:400 11.5px ${sans};color:${MUTE};line-height:1.55">1. This invoice is for the one-time home chef registration / onboarding service.<br>2. No monthly subscription is charged under the stated plan.<br>3. Platform fee treatment on individual orders is separate; refer to the chef agreement / order statements.</div></td>
+        <td style="width:210px;padding:18px 0 0;vertical-align:top"><div style="${cap};margin-bottom:7px">For Mani Ruchi</div><div style="height:40px;border-bottom:1px solid ${INK};margin-bottom:6px"></div><div style="font:600 12px ${sans}">${esc(s.signatory)}</div><div style="font:400 11px ${sans};color:${MUTE}">Authorized Signatory</div></td></tr></table>
+      <div style="text-align:center;font:400 11px ${sans};color:${MUTE};margin-top:22px">Thank you for joining Mani Ruchi. Let's grow your homemade food business together!<br>This is a computer-generated invoice.</div>
+    </div></div>`;
+}
+function loadPdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = PDF_LIB.src; s.integrity = PDF_LIB.integrity; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => fail(new Error("pdf library")); document.head.appendChild(s); });
+}
+$("#stInvoice").onclick = async (e) => {
+  const btn = e.currentTarget, label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing invoice…";
+  const holder = document.createElement("div"); holder.style.cssText = "position:absolute;left:0;top:0;width:794px;height:0;overflow:hidden;pointer-events:none";
+  try {
+    const invoice = await api("/payments/chef-registration/invoice");
+    holder.innerHTML = invoiceHtml(invoice); document.body.appendChild(holder);
+    const img = $("img", holder); if (img && !img.complete) await new Promise((r) => { img.onload = img.onerror = r; });
+    if (document.fonts) { await Promise.all(['600 16px "Anek Latin"', '500 16px "Anek Latin"', '400 16px "Anek Latin"', '600 20px "Fraunces"', '500 16px "DM Mono"'].map((f) => document.fonts.load(f).catch(() => null))); }
+    const name = `Mani-Ruchi-Invoice-${invoice.invoiceNumber.replace(/[^A-Za-z0-9]+/g, "-")}`;
+    try {
+      await loadPdfLib();
+      await window.html2pdf().set({ margin: 0, filename: name + ".pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 }, pagebreak: { mode: "avoid-all" }, jsPDF: { unit: "px", format: [794, 1123], hotfixes: ["px_scaling"] } }).from(holder.firstElementChild).save();
+    } catch (pdfErr) {
+      /* The PDF library could not load: open the invoice on its own page so it can be saved with Print → Save as PDF. */
+      const w = window.open("", "_blank");
+      if (!w) throw new Error("Allow pop-ups for this page to open your invoice.");
+      w.document.write(`<!DOCTYPE html><title>${esc(name)}</title><body style="margin:0">${holder.innerHTML}</body>`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+    }
+  } catch (err) { toast(err.message); }
+  finally { holder.remove(); btn.disabled = false; btn.textContent = label; }
+};
+$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
 $("#stEdit").onclick = () => { prefillFromServer(); startWizard(); };
 
 /* ================= Wiring ================= */
@@ -441,6 +583,7 @@ form.addEventListener("input", (e) => {
   const el = e.target;
   if (el.inputMode === "numeric") el.value = el.value.replace(/\D/g, "");
   if (el.closest(".field.bad")) checkField(el);
+  if (el.id === "mobileNumber" && !el.readOnly) { state.phone = el.value; if ($("#sameWa").checked) form.elements.whatsappNumber.value = el.value; }
   if (el.id === "bio") $("#bioCount").textContent = el.value.length;
   if (el.name === "foodType") $("#g-foodType").classList.remove("bad");
   if (el.id === "agreedToTerms") $("#termsWrap").classList.remove("bad-text");
@@ -458,4 +601,13 @@ $("#locate").onclick = () => {
 };
 
 /* Returning visitor with a live session goes straight in. */
-if (session.token) enter().catch(() => { session.token = ""; show("gate"); }); else show("gate");
+async function boot() {
+  await setupSignIn();
+  if (session.token) return enter();
+  if (!signIn.guest) return show("gate");
+  /* No sign-in: a returning applicant is recognised by this browser's saved session; anyone else gets the empty form. */
+  const fresh = await refreshSession();
+  if (fresh) { session.token = fresh; return enter(); }
+  openGuestForm();
+}
+show("gate"); boot().catch(() => { session.token = ""; signIn.guest ? openGuestForm() : show("gate"); });
