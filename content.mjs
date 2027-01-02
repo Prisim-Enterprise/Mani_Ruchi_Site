@@ -13,12 +13,12 @@ export const business = {
 
   // Legal details. Use real, checked details only. Blank details stay hidden.
   // The live site (preview: false) will not build until the required ones are filled in.
-  legalName: '', // Required: full registered business name
-  address: '', // Required: full business address
+  legalName: 'Siddalinga Badiger', // Legal name on the GST registration certificate (proprietorship)
+  address: '2nd Floor, No 1734, Mindspark Co-working Space, 17th Main Road, Near Vijayanagar Metro Station, MRCR Layout, Vijaya Nagar, Bengaluru, Karnataka 560040', // From the GST registration certificate
   fssai: '', // Required: Mani Ruchi's own FSSAI licence number. FSSAI's list says e-commerce food businesses need a Central licence whatever their sales, so ask your adviser which licence applies
   grievance: { name: '', designation: '', phone: '', email: '' }, // Required: name, designation, and a phone or email
   email: '', // Optional: customer support email
-  gstin: '', // Add if registered for GST
+  gstin: '29DOUPB4425M1ZC', // From the GST registration certificate
   copyrightYear: 2026, // Year the website was first published
   policiesApproved: false, // Change to true only after the business and a lawyer approve policies.mjs
   // Change these to true only after the business has really checked them.
