@@ -6,8 +6,8 @@ export const business = {
   preview: true,
   name: 'Mani Ruchi',
   kannada: 'ಮನಿ ರುಚಿ',
-  phone: '9663625199',
-  phoneIntl: '919663625199', // The same number with the country code, used for call links
+  phone: '9632964973',
+  phoneIntl: '919632964973', // The same number with the country code, used for call links
   instagram: 'mani__ruchi',
   siteUrl: 'https://www.maniruchi.com', // The main domain, used for search engines and shared links. If blank, Vercel's production domain is used.
 
