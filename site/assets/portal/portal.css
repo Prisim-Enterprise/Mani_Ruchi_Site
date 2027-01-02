@@ -270,10 +270,16 @@
   .secure { display: flex; gap: .6rem; align-items: flex-start; } .secure svg { width: 1.1rem; height: 1.1rem; color: var(--good); flex: none; margin-top: .15rem; }
   .fee { box-shadow: var(--lift); flex-wrap: wrap; }
   .toast { border-radius: var(--r-in); }
+  .paid-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.25rem; background: #000000c7; backdrop-filter: blur(4px); }
+  .paid-box { width: min(27rem, 100%); padding: clamp(1.5rem, 5vw, 2.25rem); text-align: center; background: var(--bg2); border: 1px solid var(--accent); border-radius: var(--r); box-shadow: 0 30px 80px #000c; animation: paid-in .3s var(--ease); }
+  .paid-box svg { width: 3.5rem; height: 3.5rem; color: var(--good); margin-bottom: 1rem; }
+  .paid-box h2 { font-size: clamp(1.7rem, 5vw, 2.1rem); margin-bottom: .75rem; }
+  .paid-box p { color: var(--soft); margin-bottom: 1.5rem; }
+  @keyframes paid-in { from { opacity: 0; translate: 0 12px; } }
   @media (prefers-reduced-motion: reduce) { .okmark circle, .okmark path { animation: none; stroke-dashoffset: 0; } .timeline li.now::before { animation: none; } .btn, .doc, .how li { transition: none; translate: none !important; } }
   @media print {
     :root { --bg: #fff; --bg2: #fff; --bg3: #fff; --cream: #111; --soft: #444; --accent: #7a4d00; --good: #1d6b1d; --line: #ccc; --line2: #bbb; }
-    body { background: #fff; } header.top, footer.foot, .dock, .toast, .btn, #stFeeBox, #stMark, #stTimeline, #stLede { display: none !important; }
+    body { background: #fff; } header.top, footer.foot, .dock, .toast, .paid-pop, .btn, #stFeeBox, #stMark, #stTimeline, #stLede { display: none !important; }
     .card, .receipt { background: #fff !important; box-shadow: none; break-inside: avoid; } .status .wrap { padding: 0; max-width: none; } .status h1 { font-size: 2rem; margin: .5rem 0 1rem; }
     .status .wrap::before { content: "Mani Ruchi · Chef registration"; display: block; font: .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #444; border-bottom: 1px solid #ccc; padding-bottom: .5rem; margin-bottom: 1rem; }
     dl.rows { grid-template-columns: 11rem 1fr !important; gap: .3rem 1rem !important; } dl.rows dd { margin-bottom: 0 !important; } .status .card, .status .receipt { padding: 1rem 1.25rem !important; margin-bottom: .75rem !important; }

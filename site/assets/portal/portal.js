@@ -447,11 +447,16 @@ async function pay(btn) {
       throw new Error(`Your payment went through at Razorpay (payment ID ${res.razorpay_payment_id}) but we could not confirm it yet. Please do not pay again. Wait a minute and press “Check status again”, or call us with this payment ID.`);
     }
     await showPaid(true);
+    paidPop(true);
   } catch (e) {
     const off = /not configured/i.test(e.message) || e.status >= 500;
     payMsg(off ? "Online payment is not switched on yet. Please try again later or call us." + (IS_LOCAL ? " (For the developer: check that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the backend .env file are real keys, then restart the backend.)" : "") : e.message);
   } finally { btn.disabled = false; btn.textContent = label; }
 }
+function paidPop(open) { $("#paidPop").hidden = !open; if (open) $("#paidPopOk").focus(); }
+$("#paidPopOk").onclick = () => paidPop(false);
+$("#paidPop").onclick = (e) => { if (e.target === e.currentTarget) paidPop(false); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#paidPop").hidden) paidPop(false); });
 $("#payNow").onclick = (e) => pay(e.currentTarget);
 $("#stPay").onclick = (e) => pay(e.currentTarget);
 $("#payLater").onclick = () => { renderStatus(); show("status"); };
